@@ -1152,6 +1152,7 @@ var mailmergeSyntax = (function () {
         var entry = Object.create(null);
         entry.header = columnSource[c].header;
         entry.value = columnSource[c].value;
+        entry.index = c;
         columns.push(entry);
       }
 
@@ -1164,6 +1165,38 @@ var mailmergeSyntax = (function () {
       for (var m = 0; m < math.length; m++) {
         helpers[math[m]] = makeMath(math[m]);
       }
+
+      helpers.range = function (start, end) {
+        var startIdx = resolveColumn(columns, start, 0);
+        var endIdx = resolveColumn(columns, end, columns.length - 1);
+        if (
+          startIdx < 0 ||
+          endIdx < 0 ||
+          startIdx >= columns.length ||
+          endIdx >= columns.length ||
+          startIdx > endIdx
+        ) {
+          return [];
+        }
+
+        return columns.slice(startIdx, endIdx + 1);
+      };
+
+      helpers.cell = function (rowIndex, column) {
+        var index = resolveColumn(columns, column, -1);
+        var rowNumber = toNumber(rowIndex);
+        var rows = context.fileRows || [];
+        if (
+          index < 0 ||
+          isNaN(rowNumber) ||
+          rowNumber < 0 ||
+          rowNumber >= rows.length
+        ) {
+          return "";
+        }
+
+        return rows[rowNumber][index] || "";
+      };
     }
 
     for (var name in row) {
@@ -1180,6 +1213,26 @@ var mailmergeSyntax = (function () {
 
     var scope = { values: values, helpers: helpers };
     return scope;
+  }
+
+  function resolveColumn(cols, arg, defaultIdx) {
+    if (arg === undefined || arg === "") {
+      return defaultIdx;
+    }
+
+    var number = toNumber(arg);
+    if (!isNaN(number)) {
+      return number - 1;
+    }
+
+    var trimmed = String(arg).trim();
+    for (var c = 0; c < cols.length; c++) {
+      if (cols[c].header == trimmed) {
+        return c;
+      }
+    }
+
+    return -1;
   }
 
   function colsMath(fn, object, startArg, endArg, rowArg, context) {
