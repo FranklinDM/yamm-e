@@ -21,13 +21,15 @@ var mailmergeDialog = {
 		document.getElementById("mailmerge-characterset").appendItem("Windows-1252", "Windows-1252");
 		document.getElementById("mailmerge-characterset").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-fielddelimiter").appendItem(",", ",");
-		document.getElementById("mailmerge-fielddelimiter").appendItem(";", ";");
-		document.getElementById("mailmerge-fielddelimiter").appendItem(":", ":");
+		document.getElementById("mailmerge-fielddelimiter").appendItem(",", ",", "(comma)");
+		document.getElementById("mailmerge-fielddelimiter").appendItem(";", ";", "(semicolon)");
+		document.getElementById("mailmerge-fielddelimiter").appendItem(":", ":", "(colon)");
+		document.getElementById("mailmerge-fielddelimiter").appendItem("Tab", "\t", "(tab)");
 		document.getElementById("mailmerge-fielddelimiter").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-textdelimiter").appendItem("\"", "\"");
-		document.getElementById("mailmerge-textdelimiter").appendItem("\'", "\'");
+		document.getElementById("mailmerge-textdelimiter").appendItem("\"", "\"", "(double quote)");
+		document.getElementById("mailmerge-textdelimiter").appendItem("\'", "\'", "(single quote)");
+		document.getElementById("mailmerge-textdelimiter").appendItem("", "", "(none)");
 		document.getElementById("mailmerge-textdelimiter").selectedIndex = 0;
 		
 		document.getElementById("mailmerge-action").value = prefs.getCharPref("action");

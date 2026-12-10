@@ -13,12 +13,13 @@
 	<script type="application/x-javascript" src="chrome://mailmerge/content/dialog.js" />
 	
 	<groupbox id="mailmerge-mail">
+		
 		<caption label="Mail" />
 		
 		<grid>
 			<columns>
-				<column />
-				<column />
+				<column width="125px" />
+				<column width="225px" />
 			</columns>
 			<rows>
 				<row>
@@ -39,15 +40,17 @@
 				</row>
 			</rows>
 		</grid>
+		
 	</groupbox>
 	
 	<groupbox id="mailmerge-file">
+		
 		<caption label="File" />
 		
 		<grid>
 			<columns>
-				<column />
-				<column />
+				<column width="125px" />
+				<column width="225px" />
 			</columns>
 			<rows>
 				<row>
@@ -66,6 +69,21 @@
 					<label control="mailmerge-textdelimiter" value="Text Delimiter:" />
 					<menulist id="mailmerge-textdelimiter" />
 				</row>
+			</rows>
+		</grid>
+		
+	</groupbox>
+	
+	<groupbox id="mailmerge-batch">
+		
+		<caption label="Batch" />
+		
+		<grid>
+			<columns>
+				<column width="125px" />
+				<column width="225px" />
+			</columns>
+			<rows>
 				<row>
 					<label control="mailmerge-start" value="Start:" />
 					<textbox id="mailmerge-start" />
@@ -76,13 +94,17 @@
 				</row>
 			</rows>
 		</grid>
+		
 	</groupbox>
 	
 	<groupbox id="mailmerge-options">
+		
 		<caption label="Options" />
 		
 		<checkbox
 			id="mailmerge-debug"
 			label="Debug" />
+		
 	</groupbox>
+	
 </dialog>

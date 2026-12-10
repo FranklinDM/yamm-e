@@ -16,4 +16,5 @@
 		<menuseparator
 			insertbefore="menu-item-send-now" />
 	</menupopup>
+	
 </overlay>

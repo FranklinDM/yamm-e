@@ -17,7 +17,7 @@ var mailmergeOverlay = {
 		/* dialog start */
 		var params = { accept: false }
 		window.openDialog("chrome://mailmerge/content/dialog.xul", "_blank", "chrome,dialog,modal,centerscreen", params)
-		if( params.accept ) {
+		if(params.accept) {
 			
 			mailmergeOverlay.prefs();
 			
@@ -41,9 +41,6 @@ var mailmergeOverlay = {
 				mailmergeOverlay.personalmail();
 			}
 			
-			mailmergeOverlay.close();
-			return;
-			
 		}
 		/* dialog end */
 		
@@ -52,7 +49,11 @@ var mailmergeOverlay = {
 	massmail: function() {
 		
 		SaveAsTemplate();
-		mailmergeOverlay.dump("Mail Merge: Mass Mail");
+		
+		/* to start */
+		var to = gMsgCompose.compFields.to;
+		to = to.replace(new RegExp('"', 'g'), '');
+		/* to end */
 		
 		/* editor start */
 		var editor = GetCurrentEditor().rootElement.innerHTML;
@@ -63,288 +64,48 @@ var mailmergeOverlay = {
 		mailmergeOverlay.dump("Mail Merge: Editor" + "\n" + editor);
 		/* editor end */
 		
-		/* to start */
-		var to = gMsgCompose.compFields.to;
-		to = to.replace(new RegExp('"', 'g'), '');
-		/* to end */
-		
 		/* compose start */
 		var to = to.split(",");
-		for(var i = 0; i < to.length; i++) {
+		var start = (mailmergeOverlay.start == "") ? 0 : parseInt(mailmergeOverlay.start) - 1;
+		var stop = (mailmergeOverlay.stop == "") ? to.length - 1 : parseInt(mailmergeOverlay.stop) - 1;
+		for(var i = start; i <= stop; i++) {
 			
-			//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}])", "g");
-			//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
-			var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
+			/* addressbook start */
+			var card;
+			
+			var objPattern = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
+			var arrMatches = objPattern.exec(to[i]);
+			arrMatches = (arrMatches[2] || arrMatches[3]);
+			
+			var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+			while(addressbooks.hasMoreElements()) {
+				
+				var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
+				
+				card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches, false);
+				if(card) { break; }
+				
+			}
+			/* addressbook end */
 			
 			/* subject start */
 			var subject = gMsgCompose.compFields.subject;
+			subject = mailmergeOverlay.addressbook(subject, card);
 			/* subject end */
-			
-			/* replace subject start */
-			var tmp = subject;
-			var arrData = [[]], arrMatches = [];
-			while(arrMatches = objPattern.exec(subject)) {
-				
-				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
-				while(addressbooks.hasMoreElements()) {
-					
-					var objPattern2 = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
-					var arrMatches2 = objPattern2.exec(to[i]);
-					
-					if(arrMatches2[2]) {
-						
-						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
-						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[2], false);
-						
-						if(!card) { continue; }
-						
-						if(arrMatches[1]) {
-							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[1], ""));
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] == card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] != card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], "");
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] == card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] != card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-							break;
-						}
-						
-					}
-					
-					if(arrMatches2[3]) {
-						
-						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
-						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[3], false);
-						
-						if(!card) { continue; }
-						
-						if(arrMatches[1]) {
-							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[1], ""));
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] == card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] != card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], "");
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] == card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] != card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-							break;
-						}
-						
-					}
-					
-				}
-				
-			}
-			subject = tmp;
-			/* replace subject end */
-			
-			/* replace body start */
-			var tmp = editor;
-			var arrData = [[]], arrMatches = [];
-			while(arrMatches = objPattern.exec(editor)) {
-				
-				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
-				while(addressbooks.hasMoreElements()) {
-					
-					var objPattern2 = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
-					var arrMatches2 = objPattern2.exec(to[i]);
-					
-					if(arrMatches2[2]) {
-						
-						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
-						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[2], false);
-						
-						if(!card) { continue; }
-						
-						if(arrMatches[1]) {
-							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[1], ""));
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] == card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] != card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], "");
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] == card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] != card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-							break;
-						}
-						
-					}
-					
-					if(arrMatches2[3]) {
-						
-						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
-						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[3], false);
-						
-						if(!card) { continue; }
-						
-						if(arrMatches[1]) {
-							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[1], ""));
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] == card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] != card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], "");
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] == card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] != card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-							break;
-						}
-						
-					}
-					
-				}
-				
-			}
-			GetCurrentEditor().rootElement.innerHTML = tmp;
-			/* replace body end */
 			
 			/* attachments start */
 			var attachments = mailmergeOverlay.attachments;
+			attachments = mailmergeOverlay.addressbook(attachments, card);
 			/* attachments end */
-			
-			/* replace attachments start */
-			var tmp = attachments;
-			var arrData = [[]], arrMatches = [];
-			while(arrMatches = objPattern.exec(attachments)) {
-				
-				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
-				while(addressbooks.hasMoreElements()) {
-					
-					var objPattern2 = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
-					var arrMatches2 = objPattern2.exec(to[i]);
-					
-					if(arrMatches2[2]) {
-						
-						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
-						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[2], false);
-						
-						if(!card) { continue; }
-						
-						if(arrMatches[1]) {
-							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[1], ""));
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] == card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] != card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], "");
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] == card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] != card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-							break;
-						}
-						
-					}
-					
-					if(arrMatches2[3]) {
-						
-						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
-						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[3], false);
-						
-						if(!card) { continue; }
-						
-						if(arrMatches[1]) {
-							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[1], ""));
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] == card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-							break;
-						}
-						
-						if(arrMatches[2] && arrMatches[3] != card.getProperty(arrMatches[2], "")) {
-							tmp = tmp.replace(arrMatches[0], "");
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] == card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-							break;
-						}
-						
-						if(arrMatches[5] && arrMatches[6] != card.getProperty(arrMatches[5], "")) {
-							tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-							break;
-						}
-						
-					}
-					
-				}
-				
-			}
-			attachments = tmp;
-			/* replace attachments end */
 			
 			/* body start */
 			var body;
 			if(mailmergeOverlay.format == "HTML") {
+				GetCurrentEditor().rootElement.innerHTML = mailmergeOverlay.addressbook(editor, card);
 				body = GetCurrentEditor().outputToString("text/html", 2);
 			}
 			if(mailmergeOverlay.format == "PlainText") {
+				GetCurrentEditor().rootElement.innerHTML = mailmergeOverlay.addressbook(editor, card);
 				body = GetCurrentEditor().outputToString("text/plain", 2);
 			}
 			/* body end */
@@ -377,40 +138,45 @@ var mailmergeOverlay = {
 			mailmergeOverlay.dump("Mail Merge: To" + "\n" + to[i]);
 			mailmergeOverlay.dump("Mail Merge: Subject" + "\n" + subject);
 			mailmergeOverlay.dump("Mail Merge: Body" + "\n" + body);
+			mailmergeOverlay.dump("Mail Merge: Attachments" + "\n" + attachments);
 			
 			mailmergeOverlay.compose(to[i], "", "", subject, body, attachments, delivermode, format);
 			
 		}
 		/* compose end */
 		
+		GetCurrentEditor().rootElement.innerHTML = editor;
+		mailmergeOverlay.close();
+		
 	},
 	
 	personalmail: function() {
 		
 		SaveAsTemplate();
-		mailmergeOverlay.dump("Mail Merge: Personal Mail");
 		
 		/* file start */
+		var file = "";
+		
 		try {
 			
-			var file = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsILocalFile);
-			file.initWithPath(mailmergeOverlay.filename);
+			var localFile = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsILocalFile);
+			localFile.initWithPath(mailmergeOverlay.filename);
 			
-			var inputStream = Components.classes["@mozilla.org/network/file-input-stream;1"].createInstance(Components.interfaces.nsIFileInputStream);
-			inputStream.init(file, -1, 0, 0);
+			var fileInputStream = Components.classes["@mozilla.org/network/file-input-stream;1"].createInstance(Components.interfaces.nsIFileInputStream);
+			fileInputStream.init(localFile, -1, 0, 0);
 			
-			var converterStream = Components.classes["@mozilla.org/intl/converter-input-stream;1"].createInstance(Components.interfaces.nsIConverterInputStream);
-			converterStream.init(inputStream, mailmergeOverlay.characterset, 0, 0);
+			var converterInputStream = Components.classes["@mozilla.org/intl/converter-input-stream;1"].createInstance(Components.interfaces.nsIConverterInputStream);
+			converterInputStream.init(fileInputStream, mailmergeOverlay.characterset, 0, 0);
 			
-			var data = "", string = {};
-			while(converterStream.readString(1024, string) != 0) {
-				data += string.value;
+			var string = {};
+			while(converterInputStream.readString(1024, string) != 0) {
+				file += string.value;
 			}
 			
-			mailmergeOverlay.dump("Mail Merge: File" + "\n" + data);
+			mailmergeOverlay.dump("Mail Merge: File" + "\n" + file);
 			
-			converterStream.close();
-			inputStream.close();
+			converterInputStream.close();
+			fileInputStream.close();
 			
 		} catch(e) {
 			
@@ -431,286 +197,49 @@ var mailmergeOverlay = {
 		/* editor end */
 		
 		/* compose start */
-		var data = mailmergeOverlay.csv(data, mailmergeOverlay.fielddelimiter, mailmergeOverlay.textdelimiter);
+		var file = mailmergeOverlay.file(file, mailmergeOverlay.fielddelimiter, mailmergeOverlay.textdelimiter);
 		var start = (mailmergeOverlay.start == "") ? 1 : parseInt(mailmergeOverlay.start);
-		var stop = (mailmergeOverlay.stop == "") ? data.length - 1 : parseInt(mailmergeOverlay.stop);
-		for(var row = start; row <= stop; row++) {
+		var stop = (mailmergeOverlay.stop == "") ? file.length - 1 : parseInt(mailmergeOverlay.stop);
+		for(var i = start; i <= stop; i++) {
 			
-			if(data[0].length != data[row].length) { continue; }
-			
-			//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}])", "g");
-			//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
-			var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
+			if(file[0].length != file[i].length) { continue; }
 			
 			/* to start */
 			var to = gMsgCompose.compFields.to;
 			to = to.replace(new RegExp('"', 'g'), '');
+			to = mailmergeOverlay.csv(to, file[0], file[i]);
 			/* to end */
-			
-			/* replace to start */
-			var tmp = to;
-			var arrData = [[]], arrMatches = [];
-			while(arrMatches = objPattern.exec(to)) {
-				
-				for(var i = 0; i < data[0].length; i++) {
-					
-					if(data[0][i] == "") { continue; }
-					
-					if(arrMatches[1] && arrMatches[1] == data[0][i]) {
-						tmp = tmp.replace(arrMatches[0], data[row][i]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], "");
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-						break;
-					}
-					
-				}
-				
-			}
-			to = tmp;
-			/* replace to end */
 			
 			/* cc start */
 			var cc = gMsgCompose.compFields.cc;
 			cc = cc.replace(new RegExp('"', 'g'), '');
+			cc = mailmergeOverlay.csv(cc, file[0], file[i]);
 			/* cc end */
-			
-			/* replace cc start */
-			var tmp = cc;
-			var arrData = [[]], arrMatches = [];
-			while(arrMatches = objPattern.exec(cc)) {
-				
-				for(var i = 0; i < data[0].length; i++) {
-					
-					if(data[0][i] == "") { continue; }
-					
-					if(arrMatches[1] && arrMatches[1] == data[0][i]) {
-						tmp = tmp.replace(arrMatches[0], data[row][i]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], "");
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-						break;
-					}
-					
-				}
-				
-			}
-			cc = tmp;
-			/* replace cc end */
 			
 			/* bcc start */
 			var bcc = gMsgCompose.compFields.bcc;
 			bcc = bcc.replace(new RegExp('"', 'g'), '');
+			bcc = mailmergeOverlay.csv(bcc, file[0], file[i]);
 			/* bcc end */
-			
-			/* replace bcc start */
-			var tmp = bcc;
-			var arrData = [[]], arrMatches = [];
-			while(arrMatches = objPattern.exec(bcc)) {
-				
-				for(var i = 0; i < data[0].length; i++) {
-					
-					if(data[0][i] == "") { continue; }
-					
-					if(arrMatches[1] && arrMatches[1] == data[0][i]) {
-						tmp = tmp.replace(arrMatches[0], data[row][i]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], "");
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-						break;
-					}
-					
-				}
-				
-			}
-			bcc = tmp;
-			/* replace bcc end */
 			
 			/* subject start */
 			var subject = gMsgCompose.compFields.subject;
+			subject = mailmergeOverlay.csv(subject, file[0], file[i]);
 			/* subject end */
-			
-			/* replace subject start */
-			var tmp = subject;
-			var arrData = [[]], arrMatches = [];
-			while(arrMatches = objPattern.exec(subject)) {
-				
-				for(var i = 0; i < data[0].length; i++) {
-					
-					if(data[0][i] == "") { continue; }
-					
-					if(arrMatches[1] && arrMatches[1] == data[0][i]) {
-						tmp = tmp.replace(arrMatches[0], data[row][i]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], "");
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-						break;
-					}
-					
-				}
-				
-			}
-			subject = tmp;
-			/* replace subject end */
-			
-			/* replace body start */
-			var tmp = editor;
-			var arrData = [[]], arrMatches = [];
-			while(arrMatches = objPattern.exec(editor)) {
-				
-				for(var i = 0; i < data[0].length; i++) {
-					
-					if(data[0][i] == "") { continue; }
-					
-					if(arrMatches[1] && arrMatches[1] == data[0][i]) {
-						tmp = tmp.replace(arrMatches[0], data[row][i]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], "");
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-						break;
-					}
-					
-				}
-				
-			}
-			GetCurrentEditor().rootElement.innerHTML = tmp;
-			/* replace body end */
 			
 			/* attachments start */
 			var attachments = mailmergeOverlay.attachments;
+			attachments = mailmergeOverlay.csv(attachments, file[0], file[i]);
 			/* attachments end */
-			
-			/* replace attachments start */
-			var tmp = attachments;
-			var arrData = [[]], arrMatches = [];
-			while(arrMatches = objPattern.exec(attachments)) {
-				
-				for(var i = 0; i < data[0].length; i++) {
-					
-					if(data[0][i] == "") { continue; }
-					
-					if(arrMatches[1] && arrMatches[1] == data[0][i]) {
-						tmp = tmp.replace(arrMatches[0], data[row][i]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[4]);
-						break;
-					}
-					
-					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], "");
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] == data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[7]);
-						break;
-					}
-					
-					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] != data[row][i]) {
-						tmp = tmp.replace(arrMatches[0], arrMatches[8]);
-						break;
-					}
-					
-				}
-				
-			}
-			attachments = tmp;
-			/* replace attachments end */
 			
 			/* body start */
 			var body;
 			if(mailmergeOverlay.format == "HTML") {
+				GetCurrentEditor().rootElement.innerHTML = mailmergeOverlay.csv(editor, file[0], file[i]);
 				body = GetCurrentEditor().outputToString("text/html", 2);
 			}
 			if(mailmergeOverlay.format == "PlainText") {
+				GetCurrentEditor().rootElement.innerHTML = mailmergeOverlay.csv(editor, file[0], file[i]);
 				body = GetCurrentEditor().outputToString("text/plain", 2);
 			}
 			/* body end */
@@ -745,11 +274,15 @@ var mailmergeOverlay = {
 			mailmergeOverlay.dump("Mail Merge: Bcc" + "\n" + bcc);
 			mailmergeOverlay.dump("Mail Merge: Subject" + "\n" + subject);
 			mailmergeOverlay.dump("Mail Merge: Body" + "\n" + body);
+			mailmergeOverlay.dump("Mail Merge: Attachments" + "\n" + attachments);
 			
 			mailmergeOverlay.compose(to, cc, bcc, subject, body, attachments, delivermode, format);
 			
 		}
 		/* compose end */
+		
+		GetCurrentEditor().rootElement.innerHTML = editor;
+		mailmergeOverlay.close();
 		
 	},
 	
@@ -808,7 +341,91 @@ var mailmergeOverlay = {
 		
 	},
 	
-	csv: function(data, fielddelimiter, textdelimiter) {
+	addressbook: function(string, card) {
+		
+		if(!card) { return string; }
+		
+		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}])", "g");
+		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
+		var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
+		
+		var arrMatches = objPattern.exec(string);
+		if(!arrMatches) { return string; }
+		
+		if(arrMatches[1]) {
+			string = string.replace(arrMatches[0], card.getProperty(arrMatches[1], ""));
+			return mailmergeOverlay.addressbook(string, card);
+		}
+		
+		if(arrMatches[2] && arrMatches[3] == card.getProperty(arrMatches[2], "")) {
+			string = string.replace(arrMatches[0], arrMatches[4]);
+			return mailmergeOverlay.addressbook(string, card);
+		}
+		
+		if(arrMatches[2] && arrMatches[3] != card.getProperty(arrMatches[2], "")) {
+			string = string.replace(arrMatches[0], "");
+			return mailmergeOverlay.addressbook(string, card);
+		}
+		
+		if(arrMatches[5] && arrMatches[6] == card.getProperty(arrMatches[5], "")) {
+			string = string.replace(arrMatches[0], arrMatches[7]);
+			return mailmergeOverlay.addressbook(string, card);
+		}
+		
+		if(arrMatches[5] && arrMatches[6] != card.getProperty(arrMatches[5], "")) {
+			string = string.replace(arrMatches[0], arrMatches[8]);
+			return mailmergeOverlay.addressbook(string, card);
+		}
+		
+		return string;
+		
+	},
+	
+	csv: function(string, first, current) {
+		
+		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}])", "g");
+		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
+		var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
+		
+		var arrMatches = objPattern.exec(string);
+		if(!arrMatches) { return string; }
+		
+		for(var i = 0; i < first.length; i++) {
+			
+			if(first[i] == "") { continue; }
+			
+			if(arrMatches[1] && arrMatches[1] == first[i]) {
+				string = string.replace(arrMatches[0], current[i]);
+				return mailmergeOverlay.csv(string, first, current);
+			}
+			
+			if(arrMatches[2] && arrMatches[2] == first[i] && arrMatches[3] == current[i]) {
+				string = string.replace(arrMatches[0], arrMatches[4]);
+				return mailmergeOverlay.csv(string, first, current);
+			}
+			
+			if(arrMatches[2] && arrMatches[2] == first[i] && arrMatches[3] != current[i]) {
+				string = string.replace(arrMatches[0], "");
+				return mailmergeOverlay.csv(string, first, current);
+			}
+			
+			if(arrMatches[5] && arrMatches[5] == first[i] && arrMatches[6] == current[i]) {
+				string = string.replace(arrMatches[0], arrMatches[7]);
+				return mailmergeOverlay.csv(string, first, current);
+			}
+			
+			if(arrMatches[5] && arrMatches[5] == first[i] && arrMatches[6] != current[i]) {
+				string = string.replace(arrMatches[0], arrMatches[8]);
+				return mailmergeOverlay.csv(string, first, current);
+			}
+			
+		}
+		
+		return string;
+		
+	},
+	
+	file: function(string, fielddelimiter, textdelimiter) {
 		
 		/*
 			Thanks to Ben Nadel
@@ -816,14 +433,20 @@ var mailmergeOverlay = {
 		*/
 		
 		/*
-			/(^|,|\r\n|\r|\n)(?:["]([^"]*(?:""[^"]*)*)["]|([^,"\r\n]*))/g
-			/(^|,|\r\n|\r|\n)(?:[']([^']*(?:''[^']*)*)[']|([^,'\r\n]*))/g
+			/(^|,|\r\n|\r|\n)(?:["]([^"]*(?:["]["][^"]*)*)["]|([^,"\r\n]*))/g
+			/(^|,|\r\n|\r|\n)(?:[']([^']*(?:[']['][^']*)*)[']|([^,'\r\n]*))/g
+			
+			/(^|;|\r\n|\r|\n)(?:["]([^"]*(?:["]["][^"]*)*)["]|([^;"\r\n]*))/g
+			/(^|;|\r\n|\r|\n)(?:[']([^']*(?:[']['][^']*)*)[']|([^;'\r\n]*))/g
+			
+			/(^|:|\r\n|\r|\n)(?:["]([^"]*(?:["]["][^"]*)*)["]|([^:"\r\n]*))/g
+			/(^|:|\r\n|\r|\n)(?:[']([^']*(?:[']['][^']*)*)[']|([^:'\r\n]*))/g
 		*/
 		
-		var objPattern = new RegExp("(^|" + fielddelimiter + "|\\r\\n|\\r|\\n)(?:[" + textdelimiter + "]([^" + textdelimiter + "]*(?:" + textdelimiter + textdelimiter + "[^" + textdelimiter + "]*)*)[" + textdelimiter + "]|([^" + fielddelimiter + textdelimiter + "\\r\\n]*))", "g");
+		var objPattern = new RegExp("(^|" + fielddelimiter + "|\r\n|\r|\n)(?:[" + textdelimiter + "]([^" + textdelimiter + "]*(?:[" + textdelimiter + "][" + textdelimiter + "][^" + textdelimiter + "]*)*)[" + textdelimiter + "]|([^" + fielddelimiter + textdelimiter + "\r\n]*))", "g");
 		
 		var arrData = [[]], arrMatches = [];
-		while(arrMatches = objPattern.exec(data)) {
+		while(arrMatches = objPattern.exec(string)) {
 			
 			var strMatchedValue = "";
 			
