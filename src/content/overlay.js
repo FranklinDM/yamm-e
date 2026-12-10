@@ -11,7 +11,21 @@ var mailmerge = {
 		window.openDialog("chrome://mailmerge/content/dialog.xul", "_blank", "chrome,dialog,modal,centerscreen", params);
 		if(params.accept) {
 			
-			SaveAsTemplate();
+			if(window.Enigmail) {
+				
+				var identity = getCurrentIdentity();
+				var autoencryptdrafts = identity.getBoolAttribute("autoEncryptDrafts");
+				
+				identity.setBoolAttribute("autoEncryptDrafts", false);
+				SaveAsTemplate();
+				identity.setBoolAttribute("autoEncryptDrafts", autoencryptdrafts);
+				
+			}
+			else {
+				
+				SaveAsTemplate();
+				
+			}
 			
 			if(!gMsgCompose.compFields.to) {
 				
@@ -36,7 +50,21 @@ var mailmerge = {
 		window.openDialog("chrome://mailmerge/content/dialog.xul", "_blank", "chrome,dialog,modal,centerscreen", params);
 		if(params.accept) {
 			
-			SaveAsTemplate();
+			if(window.Enigmail) {
+				
+				var identity = getCurrentIdentity();
+				var autoencryptdrafts = identity.getBoolAttribute("autoEncryptDrafts");
+				
+				identity.setBoolAttribute("autoEncryptDrafts", false);
+				SaveAsTemplate();
+				identity.setBoolAttribute("autoEncryptDrafts", autoencryptdrafts);
+				
+			}
+			else {
+				
+				SaveAsTemplate();
+				
+			}
 			
 			if(!gMsgCompose.compFields.to) {
 				
