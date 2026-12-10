@@ -64,7 +64,36 @@ Svelte-like syntax.
 
 Expressions: string and number literals, `== != === !== > >= < <= && || ! ?: + -`, member access, and `includes startsWith endsWith indexOf toUpperCase toLowerCase trim slice replace` on strings. `==` and ordering compare numerically when both sides are numbers. Missing fields are empty. Anything in braces that is not valid syntax (CSS, JS) is left as is.
 
-Helpers: `number(x)`; CSV `sum avg min max count(start, end, row)`; CardBook `adr email impp tel url adrstreet …(type, index)` and `others(name, index)`.
+### Helpers
+
+| Helper                                                                                                                   | Source   | Description                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `number(x)`                                                                                                              | all      | Number, `0` if not numeric.                                                                                                                                                                                      |
+| `toUpper(x)` `toLower(x)`                                                                                                | all      | Upper or lower case text.                                                                                                                                                                                        |
+| `sum avg min max count(start, end, row)`                                                                                 | CSV      | Aggregate numeric cells over a column range. `start` and `end` are a header or 1-based column number (default: first and last column). `row` is a file row index, 0 being the header row (default: current row). |
+| `range(start, end)`                                                                                                      | CSV      | Columns in range as `{header, value, index}`, for `{#each}`.                                                                                                                                                     |
+| `cell(row, column)`                                                                                                      | CSV      | Value of a column in a file row.                                                                                                                                                                                 |
+| `adr email impp tel url adrpostoffice adrextended adrstreet adrlocality adrregion adrpostalcode adrcountry(type, index)` | CardBook | Typed entry.                                                                                                                                                                                                     |
+| `others(name, index)`                                                                                                    | CardBook | Custom field.                                                                                                                                                                                                    |
+
+CSV scope: `row` (current row, by header), `cols` (all columns of the current row), `rows` (all file rows, header row first).
+
+### Table rows
+
+The message editor cannot hold text between table rows. To repeat table rows, put the opening and closing blocks alone in a row before and after them. These wrapper rows are removed:
+
+```html
+<tr>
+  <td colspan="2">{#each range('Exercise 1', 'Exercise 9') as col}</td>
+</tr>
+<tr>
+  <td>{col.header}</td>
+  <td>{col.value}</td>
+</tr>
+<tr>
+  <td colspan="2">{/each}</td>
+</tr>
+```
 
 Examples:
 
@@ -72,6 +101,8 @@ Examples:
 {Premium == 'x' ? Email : ''}
 {Name.startsWith('Dr') ? 'Dear Doctor' : 'Hello'}
 {adr('home', 1)}
+{sum('Exercise 1', 'Exercise 9')}
+{cell(1, 'Exercise 1')}
 ```
 
 Recipient fields: prefer single quotes inside braces.
