@@ -333,6 +333,7 @@ var mailmergeCompose = {
 		body = body.replace(new RegExp('%7B', 'g'), '{');
 		body = body.replace(new RegExp('%7C', 'g'), '|');
 		body = body.replace(new RegExp('%7D', 'g'), '}');
+		body = body.replace(new RegExp('<body style="[^"]*">', 'g'), '<body>');
 		body = mailmergeCompose.substitute(body, object);
 		/* body end */
 		
