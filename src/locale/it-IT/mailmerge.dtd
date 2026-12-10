@@ -12,7 +12,7 @@
 
 <!ENTITY mailmerge.dialog.message "Messaggio">
 <!ENTITY mailmerge.dialog.message.source "Fonte:">
-<!ENTITY mailmerge.dialog.message.delivermode "Modalità di Consegnare:">
+<!ENTITY mailmerge.dialog.message.delivermode "Modalità di consegna:">
 <!ENTITY mailmerge.dialog.message.attachments "Allegati:">
 
 <!ENTITY mailmerge.dialog.cardbook "Cardbook">
@@ -23,9 +23,9 @@
 
 <!ENTITY mailmerge.dialog.csv "CSV">
 <!ENTITY mailmerge.dialog.csv.file "File:">
-<!ENTITY mailmerge.dialog.csv.characterset "Set di Caratteri:">
-<!ENTITY mailmerge.dialog.csv.fielddelimiter "Delimitatore di Campo:">
-<!ENTITY mailmerge.dialog.csv.textdelimiter "Delimitatore di Testo:">
+<!ENTITY mailmerge.dialog.csv.characterset "Set di caratteri:">
+<!ENTITY mailmerge.dialog.csv.fielddelimiter "Delimitatore di campo:">
+<!ENTITY mailmerge.dialog.csv.textdelimiter "Delimitatore di testo:">
 <!ENTITY mailmerge.dialog.csv.browse "Sfoglia">
 
 <!ENTITY mailmerge.dialog.batch "Partita">
@@ -33,13 +33,13 @@
 <!ENTITY mailmerge.dialog.batch.stop "Fine:">
 <!ENTITY mailmerge.dialog.batch.pause "Pausa:">
 
-<!ENTITY mailmerge.dialog.sendlater "Invia Più Tardi">
+<!ENTITY mailmerge.dialog.sendlater "Send Later">
 <!ENTITY mailmerge.dialog.sendlater.at "A:">
 <!ENTITY mailmerge.dialog.sendlater.recur "Ripetizione:">
 <!ENTITY mailmerge.dialog.sendlater.every "Ogni:">
 
 <!ENTITY mailmerge.dialog.options "Opzioni">
-<!ENTITY mailmerge.dialog.options.debug "Mettere a Punto">
+<!ENTITY mailmerge.dialog.options.debug "Debug">
 
 <!ENTITY mailmerge.options.options "Opzioni">
 <!ENTITY mailmerge.options.options.recipientsreminder "Promemoria di destinatari:">

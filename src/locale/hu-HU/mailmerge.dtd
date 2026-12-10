@@ -12,7 +12,7 @@
 
 <!ENTITY mailmerge.dialog.message "Üzenet">
 <!ENTITY mailmerge.dialog.message.source "Forrás:">
-<!ENTITY mailmerge.dialog.message.delivermode "Kézbesítési Mód:">
+<!ENTITY mailmerge.dialog.message.delivermode "Kézbesítési mód:">
 <!ENTITY mailmerge.dialog.message.attachments "Mellékletek:">
 
 <!ENTITY mailmerge.dialog.cardbook "Cardbook">
@@ -33,10 +33,10 @@
 <!ENTITY mailmerge.dialog.batch.stop "Utolsó:">
 <!ENTITY mailmerge.dialog.batch.pause "Szünet:">
 
-<!ENTITY mailmerge.dialog.sendlater "Küldés Később">
+<!ENTITY mailmerge.dialog.sendlater "Send Later">
 <!ENTITY mailmerge.dialog.sendlater.at "Ekkor:">
 <!ENTITY mailmerge.dialog.sendlater.recur "Ismétlődés:">
-<!ENTITY mailmerge.dialog.sendlater.every "Minden Egyes:">
+<!ENTITY mailmerge.dialog.sendlater.every "Minden egyes:">
 
 <!ENTITY mailmerge.dialog.options "Beállítások">
 <!ENTITY mailmerge.dialog.options.debug "Hibakeresés">

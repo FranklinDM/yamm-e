@@ -5,7 +5,6 @@ Components.utils.import("resource:///modules/mailServices.js");
 
 var gMsgCompose = window.opener.gMsgCompose;
 gMsgCompose.compFields.body = window.opener.mailmerge.editor;
-gMsgCompose.expandMailingLists();
 
 var gProgressListener = {
 	
@@ -1214,7 +1213,7 @@ var mailmerge = {
 			case "others":
 				
 				var object = (card[string[0]] || "");
-				object = object.filter(function(element) { return (string[1]) ? (element.split(":")[0] == string[1]) : true; });
+				object = object.filter(function(element) { return (string[1]) ? (element.split(":")[0].toUpperCase() == string[1].toUpperCase()) : true; });
 				return (object[string[2]]) ? object[string[2]].split(":")[1] : "";
 				
 			default:

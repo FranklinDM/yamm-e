@@ -33,7 +33,7 @@
 <!ENTITY mailmerge.dialog.batch.stop "終了:">
 <!ENTITY mailmerge.dialog.batch.pause "処理間隔:">
 
-<!ENTITY mailmerge.dialog.sendlater "後で送信">
+<!ENTITY mailmerge.dialog.sendlater "Send Later">
 <!ENTITY mailmerge.dialog.sendlater.at "送信時刻指定:">
 <!ENTITY mailmerge.dialog.sendlater.recur "繰り返し:">
 <!ENTITY mailmerge.dialog.sendlater.every "間隔:">

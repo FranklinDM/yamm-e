@@ -33,7 +33,7 @@
 <!ENTITY mailmerge.dialog.batch.stop "Stop:">
 <!ENTITY mailmerge.dialog.batch.pause "Pause:">
 
-<!ENTITY mailmerge.dialog.sendlater "Später Senden">
+<!ENTITY mailmerge.dialog.sendlater "Send Later">
 <!ENTITY mailmerge.dialog.sendlater.at "Am:">
 <!ENTITY mailmerge.dialog.sendlater.recur "Wiederholen:">
 <!ENTITY mailmerge.dialog.sendlater.every "Jede:">

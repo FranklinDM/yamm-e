@@ -168,6 +168,8 @@ var mailmerge = {
 			
 		} catch(e) {}
 		
+		window.expandRecipients();
+		
 		window.openDialog("chrome://mailmerge/content/compose.xul", "_blank", "chrome,dialog,modal,centerscreen", null);
 		window.close();
 		

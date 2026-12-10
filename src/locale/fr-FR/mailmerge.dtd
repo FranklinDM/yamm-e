@@ -7,25 +7,25 @@
 <!ENTITY mailmerge.compose.current "Actuel:">
 <!ENTITY mailmerge.compose.total "Total:">
 <!ENTITY mailmerge.compose.time "Temps:">
-<!ENTITY mailmerge.compose.progress "Progrès:">
+<!ENTITY mailmerge.compose.progress "Progression:">
 <!ENTITY mailmerge.compose.status "Statut:">
 
 <!ENTITY mailmerge.dialog.message "Message">
 <!ENTITY mailmerge.dialog.message.source "Source:">
-<!ENTITY mailmerge.dialog.message.delivermode "Mode de Livraison:">
-<!ENTITY mailmerge.dialog.message.attachments "Pièces Jointes:">
+<!ENTITY mailmerge.dialog.message.delivermode "Mode de livraison:">
+<!ENTITY mailmerge.dialog.message.attachments "Pièces jointes:">
 
 <!ENTITY mailmerge.dialog.cardbook "Cardbook">
-<!ENTITY mailmerge.dialog.cardbook.cardbook "Carnet d'Adresses:">
+<!ENTITY mailmerge.dialog.cardbook.cardbook "Carnet d'adresses:">
 
 <!ENTITY mailmerge.dialog.addressbook "Carnet d'Adresses">
-<!ENTITY mailmerge.dialog.addressbook.addressbook "Carnet d'Adresses:">
+<!ENTITY mailmerge.dialog.addressbook.addressbook "Carnet d'adresses:">
 
 <!ENTITY mailmerge.dialog.csv "CSV">
 <!ENTITY mailmerge.dialog.csv.file "Fichier:">
-<!ENTITY mailmerge.dialog.csv.characterset "Jeu de Caractères:">
-<!ENTITY mailmerge.dialog.csv.fielddelimiter "Délimiteur de Champ:">
-<!ENTITY mailmerge.dialog.csv.textdelimiter "Délimiteur de Texte:">
+<!ENTITY mailmerge.dialog.csv.characterset "Jeu de caractères:">
+<!ENTITY mailmerge.dialog.csv.fielddelimiter "Séparateur de champ:">
+<!ENTITY mailmerge.dialog.csv.textdelimiter "Séparateur de texte:">
 <!ENTITY mailmerge.dialog.csv.browse "Parcourir">
 
 <!ENTITY mailmerge.dialog.batch "Lot">
@@ -33,7 +33,7 @@
 <!ENTITY mailmerge.dialog.batch.stop "Arrêter:">
 <!ENTITY mailmerge.dialog.batch.pause "Pause:">
 
-<!ENTITY mailmerge.dialog.sendlater "Envoyer Plus Tard">
+<!ENTITY mailmerge.dialog.sendlater "Send Later">
 <!ENTITY mailmerge.dialog.sendlater.at "À:">
 <!ENTITY mailmerge.dialog.sendlater.recur "Répétition:">
 <!ENTITY mailmerge.dialog.sendlater.every "Chaque:">
