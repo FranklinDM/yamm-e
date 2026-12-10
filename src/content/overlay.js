@@ -55,7 +55,21 @@ var mailmerge = {
 	
 	compose: function() {
 		
-		if(window.gSendOrSaveOperationInProgress || window.gSendOperationInProgress || window.gSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
+		try {
+			
+			/* Thunderbird 24 */
+			if(gSendOrSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
+			
+		} catch(e) {
+		}
+		
+		try {
+			
+			/* Thunderbird 31 */
+			if(gSendOperationInProgress || gSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
+			
+		} catch(e) {
+		}
 		
 		window.openDialog("chrome://mailmerge/content/compose.xul", "_blank", "chrome,dialog,modal,centerscreen", null);
 		window.close();

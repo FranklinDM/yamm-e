@@ -27,10 +27,25 @@ var gProgressListener = {
 		
 		//mailmerge.debug("gProgressListener: onStatusChange" + "\n" + aWebProgress + "\n" + aRequest + "\n" + aStatus + "\n" + aMessage);
 		
-		document.getElementById("mailmerge-status").value = aMessage;
+		try {
+			
+			/* Thunderbird 24 */
+			document.getElementById("mailmerge-status").value = aMessage;
+			var string = window.opener.document.getElementById("bundle_composeMsgs").getString("12539");
+			if(string == aMessage) { mailmerge.connections--; }
+			
+		} catch(e) {
+		}
 		
-		var string = window.opener.document.getElementById("bundle_composeMsgs").getString("12539");
-		if(string == aMessage) { mailmerge.connections--; }
+		try {
+			
+			/* Thunderbird 31 */
+			document.getElementById("mailmerge-status").value = aMessage;
+			var string = window.opener.document.getElementById("bundle_composeMsgs").getString("copyMessageComplete");
+			if(string == aMessage) { mailmerge.connections--; }
+			
+		} catch(e) {
+		}
 		
 	},
 	
@@ -48,10 +63,23 @@ var mailmerge = {
 		
 		mailmerge.prefs();
 		
-		/* gMsgCompose start */
-		gMsgCompose = window.opener.gMsgCompose;
-		gMsgCompose.checkAndPopulateRecipients(true, false, {});
-		/* gMsgCompose end */
+		try {
+			
+			/* Thunderbird 24 */
+			gMsgCompose = window.opener.gMsgCompose;
+			gMsgCompose.checkAndPopulateRecipients(true, false, {});
+			
+		} catch(e) {
+		}
+		
+		try {
+			
+			/* Thunderbird 31 */
+			gMsgCompose = window.opener.gMsgCompose;
+			gMsgCompose.expandMailingLists();
+			
+		} catch(e) {
+		}
 		
 		window.setTimeout(function() { mailmerge.delay(); }, 1000);
 		
@@ -391,6 +419,7 @@ var mailmerge = {
 		/* body start */
 		var body = window.opener.mailmerge.editor;
 		body = body.replace(new RegExp('<body style="[^"]*">', 'g'), '<body>');
+		body = body.replace(new RegExp('<body smarttemplateinserted="true" style="[^"]*">', 'g'), '<body smarttemplateinserted="true">');
 		body = body.replace(new RegExp('%7B', 'g'), '{');
 		body = body.replace(new RegExp('%7C', 'g'), '|');
 		body = body.replace(new RegExp('%7D', 'g'), '}');
@@ -495,7 +524,7 @@ var mailmerge = {
 					every = " " + "/" + " " + parseInt(every);
 				}
 				
-				compFields.otherRandomHeaders += "X-Send-Later-At: " + sendlater3DateParse(at) + "\n";
+				compFields.otherRandomHeaders += "X-Send-Later-At: " + window.opener.Sendlater3Util.FormatDateTime(sendlater3DateParse(at), true) + "\n";
 				compFields.otherRandomHeaders += "X-Send-Later-Uuid: " + window.opener.Sendlater3Util.getInstanceUuid() + "\n";
 				compFields.otherRandomHeaders += "X-Send-Later-Recur: " + recur + every + "\n";
 				
