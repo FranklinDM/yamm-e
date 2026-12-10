@@ -49,6 +49,29 @@ Mail merge solves these by creating an individual message per recipient from a d
 
 The draft message is saved as a template in the current account. Each recipient gets a new message in the Outbox ("Local Folders → Outbox"). Deliver with "File → Send Unsent Messages".
 
+## Variable syntax
+
+Two syntaxes exist, selected by `extensions.mailmerge.useLegacySyntax` (default `true`, also in the extension preferences).
+
+### Svelte-like syntax
+
+| Syntax                                                  | Description                              |
+| ------------------------------------------------------- | ---------------------------------------- |
+| `{FirstName}`                                           | Field value.                             |
+| `{row['First Name']}`                                   | Field with spaces or special characters. |
+| `{Age >= 18 ? 'adult' : 'minor'}`                       | Expression.                              |
+| `{#if a}…{:else if b}…{:else}…{/if}`                    | Conditional block.                       |
+| `{#each cols as col, i}{col.header}={col.value}{/each}` | Loop (CSV: `cols`, `rows`).              |
+| `\{` `\}` or `{'{'}`                                    | Literal braces.                          |
+
+Expressions: string and number literals, `== != === !== > >= < <= && || ! ?: + -`, member access, and `includes startsWith endsWith indexOf toUpperCase toLowerCase trim slice replace` on strings. `==` and ordering compare numerically when both sides are numbers. Missing fields are empty. Anything in braces that is not valid syntax (CSS, JS) is left as is.
+
+Helpers: `number(x)`; CSV `sum avg min max count(start, end, row)`; CardBook `adr email impp tel url adrstreet …(type, index)` and `others(name, index)`.
+
+Legacy `{{name|*|if|then|else}}` becomes `{name.includes('if') ? 'then' : 'else'}`, `{{adr#home#1}}` becomes `{adr('home', 1)}`.
+
+### Legacy syntax
+
 ## Variables
 
 | Syntax                         | Description                                                |

@@ -2,6 +2,7 @@
 Components.utils.import("resource://gre/modules/Services.jsm");
 Components.utils.import("resource:///modules/jsmime.jsm");
 Components.utils.import("resource:///modules/mailServices.js");
+Components.utils.import("chrome://mailmerge/content/syntax.jsm");
 
 var gMsgCompose = window.opener.gMsgCompose;
 gMsgCompose.compFields.body = window.opener.mailmerge.editor;
@@ -226,12 +227,14 @@ var mailmerge = {
     /* to start */
     var to = gMsgCompose.compFields.to;
     to = jsmime.headerparser.decodeRFC2047Words(to);
+    to = mailmerge.protect(to);
     to = gMsgCompose.compFields.splitRecipients(to, false, {});
+    to = mailmerge.unprotectAll(to);
     /* to end */
 
     /* array start */
     for (var i = 0; i < to.length; i++) {
-      if (to[i].includes("{{") && to[i].includes("}}")) {
+      if (mailmerge.hasVariables(to[i])) {
         /* cardbook start */
         try {
           Components.utils.import(
@@ -335,12 +338,14 @@ var mailmerge = {
     /* to start */
     var to = gMsgCompose.compFields.to;
     to = jsmime.headerparser.decodeRFC2047Words(to);
+    to = mailmerge.protect(to);
     to = gMsgCompose.compFields.splitRecipients(to, false, {});
+    to = mailmerge.unprotectAll(to);
     /* to end */
 
     /* array start */
     for (var i = 0; i < to.length; i++) {
-      if (to[i].includes("{{") && to[i].includes("}}")) {
+      if (mailmerge.hasVariables(to[i])) {
         /* addressbook start */
         try {
           var addressbooks = Components.classes[
@@ -1056,8 +1061,38 @@ var mailmerge = {
       return mailmerge.substituteLegacy(string, object);
     }
 
-    /* new syntax parser goes here; falls back to legacy until implemented */
-    return mailmerge.substituteLegacy(string, object);
+    return mailmerge.substituteNew(string, object);
+  },
+
+  hasVariables: function (string) {
+    if (mailmerge.prefs.useLegacySyntax) {
+      return string.includes("{{") && string.includes("}}");
+    }
+
+    return mailmergeSyntax.hasSyntax(string);
+  },
+
+  protect: function (string) {
+    if (mailmerge.prefs.useLegacySyntax) {
+      return string;
+    }
+
+    return mailmergeSyntax.protect(string);
+  },
+
+  unprotectAll: function (list) {
+    if (mailmerge.prefs.useLegacySyntax) {
+      return list;
+    }
+
+    return mailmergeSyntax.unprotectAll(list);
+  },
+
+  substituteNew: function (string, object) {
+    return mailmergeSyntax.substitute(string, object, mailmerge.prefs.source, {
+      split: mailmerge.split,
+      fileRows: mailmerge.fileRows,
+    });
   },
 
   substituteLegacy: function (string, object) {
