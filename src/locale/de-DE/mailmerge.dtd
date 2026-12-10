@@ -35,5 +35,9 @@
 <!ENTITY mailmerge.dialog.options "Optionen">
 <!ENTITY mailmerge.dialog.options.debug "Debuggen">
 
+<!ENTITY mailmerge.options.options "Optionen">
+<!ENTITY mailmerge.options.options.recipientsreminder "Empfänger-Erinnerung:">
+<!ENTITY mailmerge.options.options.variablesreminder "Variablen-Erinnerung:">
+
 <!ENTITY mailmerge.overlay.sendnow "Jetzt senden">
 <!ENTITY mailmerge.overlay.sendlater "Später senden">

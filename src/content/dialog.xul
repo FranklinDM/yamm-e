@@ -135,11 +135,18 @@
 		
 		<caption label="&mailmerge.dialog.options;" />
 		
-		<hbox>
-			<checkbox
-				id="mailmerge-debug"
-				label="&mailmerge.dialog.options.debug;" />
-		</hbox>
+		<grid>
+			<columns>
+				<column style="width: 150px;" />
+				<column style="width: 250px;" />
+			</columns>
+			<rows>
+				<row>
+					<label control="mailmerge-debug" value="&mailmerge.dialog.options.debug;" />
+					<checkbox id="mailmerge-debug" />
+				</row>
+			</rows>
+		</grid>
 		
 	</groupbox>
 	

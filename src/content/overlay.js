@@ -161,72 +161,107 @@ var mailmerge = {
 		var msgtype = document.getElementById("msgcomposeWindow").getAttribute("msgtype");
 		if(msgtype != Components.interfaces.nsIMsgCompDeliverMode.Now && msgtype != Components.interfaces.nsIMsgCompDeliverMode.Later) { return; }
 		
-		if(gMsgCompose.compFields.to.split(",").length > 1) {
+		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
+		if(prefs.getBoolPref("recipientsreminder")) {
 			
-			var bundle = document.getElementById("mailmerge-stringbundle");
-			var flags = (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_0) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_1) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_2);
-			
-			switch(Services.prompt.confirmEx(
-				window,
-				bundle.getString("mailmerge.overlay.recipients.title"),
-				bundle.getString("mailmerge.overlay.recipients.message"),
-				flags,
-				bundle.getString("mailmerge.overlay.recipients.send"),
-				bundle.getString("mailmerge.overlay.recipients.cancel"),
-				"Mail Merge", null, {value:0}))
-			{
+			var recipients = gMsgCompose.compFields.splitRecipients(gMsgCompose.compFields.to, false, {});
+			if(recipients.length > 1) {
 				
-				case 1:
+				var bundle = document.getElementById("mailmerge-stringbundle");
+				var flags = (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_0) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_1) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_2);
+				var check = { value : false };
+				
+				switch(Services.prompt.confirmEx(
+					window,
+					bundle.getString("mailmerge.overlay.recipients.title"),
+					bundle.getString("mailmerge.overlay.recipients.message"),
+					flags,
+					bundle.getString("mailmerge.overlay.recipients.send"),
+					bundle.getString("mailmerge.overlay.recipients.cancel"),
+					"Mail Merge",
+					bundle.getString("mailmerge.overlay.recipients.dontaskagain"),
+					check))
+				{
 					
-					event.preventDefault();
-					return;
+					case 0:
+						
+						prefs.setBoolPref("recipientsreminder", !check.value);
+						break;
+						
+					case 1:
+						
+						event.preventDefault();
+						event.stopPropagation();
+						prefs.setBoolPref("recipientsreminder", !check.value);
+						return;
+						
+					case 2:
+						
+						event.preventDefault();
+						event.stopPropagation();
+						prefs.setBoolPref("recipientsreminder", !check.value);
+						window.setTimeout(function() { mailmerge.init(document.createEvent("XULCommandEvent")); }, 50);
+						return;
+						
+					default:;
 					
-				case 2:
-					
-					window.setTimeout(function() { mailmerge.init(document.createEvent("XULCommandEvent")); }, 50);
-					event.preventDefault();
-					return;
-					
-				default:;
+				}
 				
 			}
 			
 		}
 		
-		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}])", "g");
-		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
-		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
-		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
-		var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^{}]*)[}][}])", "g");
-		
-		var arrMatches = (objPattern.exec(gMsgCompose.compFields.to) || objPattern.exec(gMsgCompose.compFields.cc) || objPattern.exec(gMsgCompose.compFields.bcc) || objPattern.exec(gMsgCompose.compFields.replyTo) || objPattern.exec(gMsgCompose.compFields.subject) || objPattern.exec(gMsgCompose.editor.outputToString("text/html", 4)));
-		if(arrMatches) {
+		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
+		if(prefs.getBoolPref("variablesreminder")) {
 			
-			var bundle = document.getElementById("mailmerge-stringbundle");
-			var flags = (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_0) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_1) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_2);
+			//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}])", "g");
+			//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
+			//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
+			//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
+			var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^{}]*)[}][}])", "g");
 			
-			switch(Services.prompt.confirmEx(
-				window,
-				bundle.getString("mailmerge.overlay.variables.title"),
-				bundle.getString("mailmerge.overlay.variables.message"),
-				flags,
-				bundle.getString("mailmerge.overlay.variables.send"),
-				bundle.getString("mailmerge.overlay.variables.cancel"),
-				"Mail Merge", null, {value:0}))
-			{
+			var arrMatches = (objPattern.exec(gMsgCompose.compFields.to) || objPattern.exec(gMsgCompose.compFields.cc) || objPattern.exec(gMsgCompose.compFields.bcc) || objPattern.exec(gMsgCompose.compFields.replyTo) || objPattern.exec(gMsgCompose.compFields.subject) || objPattern.exec(gMsgCompose.editor.outputToString("text/html", 4)));
+			if(arrMatches) {
 				
-				case 1:
+				var bundle = document.getElementById("mailmerge-stringbundle");
+				var flags = (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_0) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_1) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_2);
+				var check = { value : false };
+				
+				switch(Services.prompt.confirmEx(
+					window,
+					bundle.getString("mailmerge.overlay.variables.title"),
+					bundle.getString("mailmerge.overlay.variables.message"),
+					flags,
+					bundle.getString("mailmerge.overlay.variables.send"),
+					bundle.getString("mailmerge.overlay.variables.cancel"),
+					"Mail Merge",
+					bundle.getString("mailmerge.overlay.variables.dontaskagain"),
+					check))
+				{
 					
-					event.preventDefault();
-					return;
+					case 0:
+						
+						prefs.setBoolPref("variablesreminder", !check.value);
+						break;
+						
+					case 1:
+						
+						event.preventDefault();
+						event.stopPropagation();
+						prefs.setBoolPref("variablesreminder", !check.value);
+						return;
+						
+					case 2:
+						
+						event.preventDefault();
+						event.stopPropagation();
+						prefs.setBoolPref("variablesreminder", !check.value);
+						window.setTimeout(function() { mailmerge.init(document.createEvent("XULCommandEvent")); }, 50);
+						return;
+						
+					default:;
 					
-				case 2:
-					
-					window.setTimeout(function() { mailmerge.init(document.createEvent("XULCommandEvent")); }, 50);
-					event.preventDefault();
-					return;
-					
-				default:;
+				}
 				
 			}
 			

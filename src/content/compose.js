@@ -68,7 +68,6 @@ var mailmerge = {
 		dialog += "recur: " + mailmerge.prefs.recur + "\n";
 		dialog += "every: " + mailmerge.prefs.every + "\n";
 		dialog += "connections: " + mailmerge.prefs.connections + "\n";
-		dialog += "verbose: " + mailmerge.prefs.verbose + "\n";
 		dialog += "debug: " + mailmerge.prefs.debug + "\n";
 		mailmerge.debug("Mail Merge: Dialog" + "\n" + dialog);
 		/* dialog end */
@@ -138,7 +137,6 @@ var mailmerge = {
 		mailmerge.prefs.recur = prefs.getCharPref("recur");
 		mailmerge.prefs.every = prefs.getCharPref("every");
 		mailmerge.prefs.connections = prefs.getIntPref("connections");
-		mailmerge.prefs.verbose = prefs.getBoolPref("verbose");
 		mailmerge.prefs.debug = prefs.getBoolPref("debug");
 		
 	},
@@ -411,18 +409,6 @@ var mailmerge = {
 		pause = mailmerge.substitute(pause, object);
 		pause = (pause == "") ? 50 : parseInt(pause * 1000);
 		/* pause end */
-		
-		/* verbose start */
-		mailmerge.verbose("Mail Merge: To" + "\n" + to);
-		mailmerge.verbose("Mail Merge: Cc" + "\n" + cc);
-		mailmerge.verbose("Mail Merge: Bcc" + "\n" + bcc);
-		mailmerge.verbose("Mail Merge: Reply" + "\n" + reply);
-		mailmerge.verbose("Mail Merge: Subject" + "\n" + subject);
-		mailmerge.verbose("Mail Merge: Body" + "\n" + body);
-		mailmerge.verbose("Mail Merge: Attachments" + "\n" + attachments);
-		mailmerge.verbose("Mail Merge: At" + "\n" + at);
-		mailmerge.verbose("Mail Merge: Pause" + "\n" + pause);
-		/* verbose end */
 		
 		window.setTimeout(function() { mailmerge.send(to, cc, bcc, reply, subject, body, attachments, at); }, pause);
 		
@@ -923,13 +909,6 @@ var mailmerge = {
 		Services.prompt.alert(window, "Mail Merge: Error", string);
 		Services.console.logStringMessage("Mail Merge: Error" + "\n" + string);
 		window.close();
-		
-	},
-	
-	verbose: function(string) {
-		
-		if(!mailmerge.prefs.verbose) { return; }
-		mailmerge.debug(string);
 		
 	},
 	

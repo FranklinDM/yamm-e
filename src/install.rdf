@@ -5,10 +5,12 @@
 	
 	<em:id>mailmerge@example.net</em:id>
 	<em:name>Mail Merge</em:name>
-	<em:version>4.2.0</em:version>
+	<em:version>4.3.0</em:version>
 	<em:description>Mass Mail and Personal Mail</em:description>
 	<em:creator>Alexander Bergmann</em:creator>
 	<em:type>2</em:type>
+	
+	<em:optionsURL>chrome://mailmerge/content/options.xul</em:optionsURL>
 	
 	<em:targetApplication>
 	<Description>

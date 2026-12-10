@@ -35,5 +35,9 @@
 <!ENTITY mailmerge.dialog.options "Možnosti">
 <!ENTITY mailmerge.dialog.options.debug "Razhroščevanje">
 
+<!ENTITY mailmerge.options.options "Možnosti">
+<!ENTITY mailmerge.options.options.recipientsreminder "Opomnik za prejemnike:">
+<!ENTITY mailmerge.options.options.variablesreminder "Opomnik za spremenljivke:">
+
 <!ENTITY mailmerge.overlay.sendnow "Pošlji zdaj">
 <!ENTITY mailmerge.overlay.sendlater "Pošlji kasneje">

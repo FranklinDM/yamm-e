@@ -10,6 +10,7 @@ locale mailmerge fr-FR locale/fr-FR/
 locale mailmerge hu-HU locale/hu-HU/
 locale mailmerge it-IT locale/it-IT/
 locale mailmerge ja-JP locale/ja-JP/
+locale mailmerge nl-NL locale/nl-NL/
 locale mailmerge pl-PL locale/pl-PL/
 locale mailmerge pt-PT locale/pt-PT/
 locale mailmerge sl-SI locale/sl-SI/
