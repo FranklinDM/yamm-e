@@ -96,20 +96,21 @@ var mailmerge = {
 			mailmerge.csv();
 		}
 		
-		/* start start */
+		/* init start */
+		mailmerge.connections = 0;
+		
 		mailmerge.start = (mailmerge.prefs.start == "") ? 1 : parseInt(mailmerge.prefs.start);
 		if(mailmerge.start < 1) { mailmerge.start = 1; }
-		/* start end */
 		
-		/* stop start */
 		mailmerge.stop = (mailmerge.prefs.stop == "") ? mailmerge.to.length - 1 : parseInt(mailmerge.prefs.stop);
 		if(mailmerge.stop > mailmerge.to.length - 1) { mailmerge.stop = mailmerge.to.length - 1; }
-		/* stop end */
 		
-		/* index start */
 		mailmerge.index = mailmerge.start - 1;
+		/* init end */
+		
+		/* update start */
 		mailmerge.update();
-		/* index end */
+		/* update end */
 		
 		/* time start */
 		var time = new Date();
@@ -345,7 +346,7 @@ var mailmerge = {
 	
 	compose: function() {
 		
-		if(mailmerge.connections >= mailmerge.prefs.connections) { window.setTimeout(function() { mailmerge.compose(); }, 50); return; }
+		if(mailmerge.connections == mailmerge.prefs.connections) { window.setTimeout(function() { mailmerge.compose(); }, 50); return; }
 		
 		/* update start */
 		document.getElementById("mailmerge-status").value = "";
