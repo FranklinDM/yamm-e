@@ -2,6 +2,8 @@
 Components.utils.import("resource://gre/modules/Services.jsm");
 
 var gMsgCompose = window.opener.gMsgCompose;
+gMsgCompose.compFields.body = gMsgCompose.editor.outputToString("text/html", 4);
+gMsgCompose.expandMailingLists();
 
 var gProgressListener = {
 	
@@ -45,20 +47,14 @@ var mailmerge = {
 	
 	init: function() {
 		
+		/* prefs start */
 		mailmerge.prefs();
-		gMsgCompose.expandMailingLists();
-		
-		window.setTimeout(function() { mailmerge.delay(); }, 1000);
-		
-	},
-	
-	delay: function() {
+		/* prefs end */
 		
 		/* dialog start */
 		var dialog = "";
 		dialog += "source: " + mailmerge.prefs.source + "\n";
 		dialog += "delivermode: " + mailmerge.prefs.delivermode + "\n";
-		dialog += "format: " + mailmerge.prefs.format + "\n";
 		dialog += "attachments: " + mailmerge.prefs.attachments + "\n";
 		dialog += "file: " + mailmerge.prefs.file + "\n";
 		dialog += "characterset: " + mailmerge.prefs.characterset + "\n";
@@ -82,38 +78,43 @@ var mailmerge = {
 		mailmerge.debug("Mail Merge: Bcc" + "\n" + gMsgCompose.compFields.bcc);
 		mailmerge.debug("Mail Merge: Reply" + "\n" + gMsgCompose.compFields.replyTo);
 		mailmerge.debug("Mail Merge: Subject" + "\n" + gMsgCompose.compFields.subject);
-		mailmerge.debug("Mail Merge: Body" + "\n" + window.opener.mailmerge.editor);
+		mailmerge.debug("Mail Merge: Body" + "\n" + gMsgCompose.compFields.body);
 		/* debug end */
 		
-		if(mailmerge.prefs.source == "AddressBook") {
-			mailmerge.addressbook();
+		/* source start */
+		switch(mailmerge.prefs.source) {
+			
+			case "AddressBook":
+				
+				mailmerge.addressbook();
+				break;
+				
+			case "CSV":
+				
+				mailmerge.csv();
+				break;
+				
+			default:;
+			
 		}
-		if(mailmerge.prefs.source == "CSV") {
-			mailmerge.csv();
-		}
+		/* source end */
 		
-		/* init start */
-		mailmerge.connections = 0;
-		
+		/* batch start */
 		mailmerge.start = (mailmerge.prefs.start == "") ? 1 : parseInt(mailmerge.prefs.start);
-		if(mailmerge.start < 1) { mailmerge.start = 1; }
-		
 		mailmerge.stop = (mailmerge.prefs.stop == "") ? mailmerge.to.length - 1 : parseInt(mailmerge.prefs.stop);
-		if(mailmerge.stop > mailmerge.to.length - 1) { mailmerge.stop = mailmerge.to.length - 1; }
-		
 		mailmerge.index = mailmerge.start - 1;
-		/* init end */
+		/* batch end */
 		
-		/* update start */
-		mailmerge.update();
-		/* update end */
+		/* connections start */
+		mailmerge.connections = 0;
+		/* connections end */
 		
 		/* time start */
 		var time = new Date();
 		mailmerge.time(time, time);
+		window.setInterval(function() { mailmerge.time(time, new Date()); }, 1000);
 		/* time end */
 		
-		window.setInterval(function() { mailmerge.time(time, new Date()); }, 1000);
 		window.setTimeout(function() { mailmerge.compose(); }, 50);
 		
 	},
@@ -124,7 +125,6 @@ var mailmerge = {
 		
 		mailmerge.prefs.source = prefs.getCharPref("source");
 		mailmerge.prefs.delivermode = prefs.getCharPref("delivermode");
-		mailmerge.prefs.format = prefs.getCharPref("format");
 		mailmerge.prefs.attachments = prefs.getCharPref("attachments");
 		mailmerge.prefs.file = prefs.getCharPref("file");
 		mailmerge.prefs.characterset = prefs.getCharPref("characterset");
@@ -162,13 +162,17 @@ var mailmerge = {
 	update: function() {
 		
 		var current = mailmerge.index - mailmerge.start + 1;
-		var total = mailmerge.stop - mailmerge.start + 1;
-		
 		document.getElementById("mailmerge-current").value = current;
+		
+		var total = mailmerge.stop - mailmerge.start + 1;
 		document.getElementById("mailmerge-total").value = total;
 		
-		document.getElementById("mailmerge-progressmeter").value = Math.round(current / total * 1000);
-		document.getElementById("mailmerge-progress").value = Math.round(current / total * 100) + " %";
+		var progress = Math.round(current / total * 100);
+		document.getElementById("mailmerge-progress").value = progress + " " + "%";
+		document.getElementById("mailmerge-progressmeter").value = progress;
+		
+		var status = "";
+		document.getElementById("mailmerge-status").value = status;
 		
 	},
 	
@@ -180,7 +184,6 @@ var mailmerge = {
 		/* to start */
 		var to = gMsgCompose.compFields.to;
 		to = to.replace(new RegExp('"', 'g'), '');
-		to = to.replace(new RegExp(' <>', 'g'), '');
 		to = to.split(",");
 		/* to end */
 		
@@ -213,9 +216,7 @@ var mailmerge = {
 				
 			} catch(e) {
 				
-				Services.prompt.alert(window, "Mail Merge: Error", e.message);
-				mailmerge.debug("Mail Merge: Error" + "\n" + e);
-				window.close();
+				window.setTimeout(function() { mailmerge.error(e); }, 1000);
 				return;
 				
 			}
@@ -255,9 +256,7 @@ var mailmerge = {
 			
 		} catch(e) {
 			
-			Services.prompt.alert(window, "Mail Merge: Error", e.message);
-			mailmerge.debug("Mail Merge: Error" + "\n" + e);
-			window.close();
+			window.setTimeout(function() { mailmerge.error(e); }, 1000);
 			return;
 			
 		}
@@ -282,7 +281,6 @@ var mailmerge = {
 			/* to start */
 			var to = gMsgCompose.compFields.to;
 			to = to.replace(new RegExp('"', 'g'), '');
-			to = to.replace(new RegExp(' <>', 'g'), '');
 			to = mailmerge.substitute(to, object);
 			/* to end */
 			
@@ -348,7 +346,7 @@ var mailmerge = {
 		if(mailmerge.connections == mailmerge.prefs.connections) { window.setTimeout(function() { mailmerge.compose(); }, 50); return; }
 		
 		/* update start */
-		document.getElementById("mailmerge-status").value = "";
+		mailmerge.update();
 		/* update end */
 		
 		/* index start */
@@ -367,21 +365,18 @@ var mailmerge = {
 		/* cc start */
 		var cc = gMsgCompose.compFields.cc;
 		cc = cc.replace(new RegExp('"', 'g'), '');
-		cc = cc.replace(new RegExp(' <>', 'g'), '');
 		cc = mailmerge.substitute(cc, object);
 		/* cc end */
 		
 		/* bcc start */
 		var bcc = gMsgCompose.compFields.bcc;
 		bcc = bcc.replace(new RegExp('"', 'g'), '');
-		bcc = bcc.replace(new RegExp(' <>', 'g'), '');
 		bcc = mailmerge.substitute(bcc, object);
 		/* bcc end */
 		
 		/* reply start */
 		var reply = gMsgCompose.compFields.replyTo;
 		reply = reply.replace(new RegExp('"', 'g'), '');
-		reply = reply.replace(new RegExp(' <>', 'g'), '');
 		reply = mailmerge.substitute(reply, object);
 		/* reply end */
 		
@@ -391,9 +386,7 @@ var mailmerge = {
 		/* subject end */
 		
 		/* body start */
-		var body = window.opener.mailmerge.editor;
-		body = body.replace(new RegExp('<body style="[^"]*">', 'g'), '<body>');
-		body = body.replace(new RegExp('<body smarttemplateinserted="true" style="[^"]*">', 'g'), '<body smarttemplateinserted="true">');
+		var body = gMsgCompose.compFields.body;
 		body = body.replace(new RegExp('%7B', 'g'), '{');
 		body = body.replace(new RegExp('%7C', 'g'), '|');
 		body = body.replace(new RegExp('%7D', 'g'), '}');
@@ -438,25 +431,26 @@ var mailmerge = {
 		mailmerge.update();
 		/* update end */
 		
-		var compose = Components.classes["@mozilla.org/messengercompose/compose;1"].createInstance(Components.interfaces.nsIMsgCompose);
-		var composeParams = Components.classes["@mozilla.org/messengercompose/composeparams;1"].createInstance(Components.interfaces.nsIMsgComposeParams);
-		var compFields = Components.classes["@mozilla.org/messengercompose/composefields;1"].createInstance(Components.interfaces.nsIMsgCompFields);
-		
 		/* progress start */
 		var progress = Components.classes["@mozilla.org/messenger/progress;1"].createInstance(Components.interfaces.nsIMsgProgress);
 		progress.registerListener(gProgressListener);
 		/* progress end */
 		
+		/* compFields start */
+		var compFields = Components.classes["@mozilla.org/messengercompose/composefields;1"].createInstance(Components.interfaces.nsIMsgCompFields);
+		/* compFields end */
+		
 		/* composeParams start */
+		var composeParams = Components.classes["@mozilla.org/messengercompose/composeparams;1"].createInstance(Components.interfaces.nsIMsgComposeParams);
 		composeParams.type = Components.interfaces.nsIMsgCompType.New;
-		composeParams.format = Components.interfaces.nsIMsgCompFormat.HTML;
-		composeParams.identity = window.opener.getCurrentIdentity();
+		composeParams.format = (gMsgCompose.composeHTML) ? Components.interfaces.nsIMsgCompFormat.HTML : Components.interfaces.nsIMsgCompFormat.PlainText;
+		composeParams.identity = gMsgCompose.identity;
 		composeParams.composeFields = compFields;
 		/* composeParams end */
 		
 		/* compose start */
+		var compose = Components.classes["@mozilla.org/messengercompose/compose;1"].createInstance(Components.interfaces.nsIMsgCompose);
 		compose.initialize(composeParams);
-		compose.initEditor(gMsgCompose.editor, window.opener.content);
 		/* compose end */
 		
 		/* compFields start */
@@ -465,7 +459,9 @@ var mailmerge = {
 		compFields.bcc = bcc;
 		compFields.replyTo = reply;
 		compFields.subject = subject;
+		/* compFields end */
 		
+		/* compFields start */
 		compFields.attachVCard = gMsgCompose.compFields.attachVCard;
 		compFields.characterSet = gMsgCompose.compFields.characterSet;
 		compFields.DSN = gMsgCompose.compFields.DSN;
@@ -516,9 +512,7 @@ var mailmerge = {
 				
 			} catch(e) {
 				
-				Services.prompt.alert(window, "Mail Merge: Error", e.message);
-				mailmerge.debug("Mail Merge: Error" + "\n" + e);
-				window.close();
+				window.setTimeout(function() { mailmerge.error(e); }, 1000);
 				return;
 				
 			}
@@ -536,9 +530,7 @@ var mailmerge = {
 				
 			} catch(e) {
 				
-				Services.prompt.alert(window, "Mail Merge: Error", e.message);
-				mailmerge.debug("Mail Merge: Error" + "\n" + e);
-				window.close();
+				window.setTimeout(function() { mailmerge.error(e); }, 1000);
 				return;
 				
 			}
@@ -571,9 +563,7 @@ var mailmerge = {
 				
 			} catch(e) {
 				
-				Services.prompt.alert(window, "Mail Merge: Error", e.message);
-				mailmerge.debug("Mail Merge: Error" + "\n" + e);
-				window.close();
+				window.setTimeout(function() { mailmerge.error(e); }, 1000);
 				return;
 				
 			}
@@ -582,56 +572,52 @@ var mailmerge = {
 		/* attachments end */
 		
 		/* delivermode start */
+		var delivermode;
 		switch(mailmerge.prefs.delivermode) {
 			
 			case "SaveAsDraft":
 				
-				/* Components.interfaces.nsIMsgCompDeliverMode.SaveAsDraft */
-				var delivermode = Components.interfaces.nsIMsgCompDeliverMode.SaveAsDraft;
+				delivermode = Components.interfaces.nsIMsgCompDeliverMode.SaveAsDraft;
 				break;
 				
 			case "Later":
 				
-				/* Components.interfaces.nsIMsgCompDeliverMode.Later */
-				var delivermode = Components.interfaces.nsIMsgCompDeliverMode.Later;
+				delivermode = Components.interfaces.nsIMsgCompDeliverMode.Later;
 				break;
 				
 			case "Now":
 				
-				/* Components.interfaces.nsIMsgCompDeliverMode.Now */
-				var delivermode = Components.interfaces.nsIMsgCompDeliverMode.Now;
+				delivermode = Components.interfaces.nsIMsgCompDeliverMode.Now;
 				break;
 				
-			default: ;
+			default:;
 			
 		}
 		/* delivermode end */
 		
 		/* format start */
-		switch(mailmerge.prefs.format) {
+		var format = window.opener.DetermineHTMLAction(window.opener.DetermineConvertibility());
+		switch(format) {
 			
-			case "Both":
+			case Components.interfaces.nsIMsgCompSendFormat.Both:
 				
-				/* Components.interfaces.nsIMsgCompSendFormat.Both */
 				compFields.forcePlainText = false;
 				compFields.useMultipartAlternative = true;
 				break;
 				
-			case "HTML":
+			case Components.interfaces.nsIMsgCompSendFormat.HTML:
 				
-				/* Components.interfaces.nsIMsgCompSendFormat.HTML */
 				compFields.forcePlainText = false;
 				compFields.useMultipartAlternative = false;
 				break;
 				
-			case "PlainText":
+			case Components.interfaces.nsIMsgCompSendFormat.PlainText:
 				
-				/* Components.interfaces.nsIMsgCompSendFormat.PlainText */
 				compFields.forcePlainText = true;
 				compFields.useMultipartAlternative = false;
 				break;
 				
-			default: ;
+			default:;
 			
 		}
 		/* format end */
@@ -639,16 +625,14 @@ var mailmerge = {
 		/* editor start */
 		try {
 			
+			compose.initEditor(gMsgCompose.editor, window.opener.content);
+			
 			compose.editor.QueryInterface(Components.interfaces.nsIHTMLEditor);
-			compose.editor.documentCharacterSet = gMsgCompose.compFields.characterSet;
-			compose.editor.rebuildDocumentFromSource("");
 			compose.editor.rebuildDocumentFromSource(body);
 			
 		} catch(e) {
 			
-			Services.prompt.alert(window, "Mail Merge: Error", e.message);
-			mailmerge.debug("Mail Merge: Error" + "\n" + e);
-			window.close();
+			window.setTimeout(function() { mailmerge.error(e); }, 1000);
 			return;
 			
 		}
@@ -661,9 +645,7 @@ var mailmerge = {
 			
 		} catch(e) {
 			
-			Services.prompt.alert(window, "Mail Merge: Error", e.message);
-			mailmerge.debug("Mail Merge: Error" + "\n" + e);
-			window.close();
+			window.setTimeout(function() { mailmerge.error(e); }, 1000);
 			return;
 			
 		}
@@ -672,15 +654,11 @@ var mailmerge = {
 		try {
 			
 			gMsgCompose.editor.QueryInterface(Components.interfaces.nsIHTMLEditor);
-			gMsgCompose.editor.documentCharacterSet = gMsgCompose.compFields.characterSet;
-			gMsgCompose.editor.rebuildDocumentFromSource("");
-			gMsgCompose.editor.rebuildDocumentFromSource(window.opener.mailmerge.editor);
+			gMsgCompose.editor.rebuildDocumentFromSource(gMsgCompose.compFields.body);
 			
 		} catch(e) {
 			
-			Services.prompt.alert(window, "Mail Merge: Error", e.message);
-			mailmerge.debug("Mail Merge: Error" + "\n" + e);
-			window.close();
+			window.setTimeout(function() { mailmerge.error(e); }, 1000);
 			return;
 			
 		}
@@ -916,6 +894,14 @@ var mailmerge = {
 		
 		string = string.replace(arrMatches[0], "");
 		return mailmerge.substitute(string, object);
+		
+	},
+	
+	error: function(string) {
+		
+		Services.prompt.alert(window, "Mail Merge: Error", string);
+		Services.console.logStringMessage("Mail Merge: Error" + "\n" + string);
+		window.close();
 		
 	},
 	

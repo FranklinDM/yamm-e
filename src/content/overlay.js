@@ -26,7 +26,7 @@ var mailmerge = {
 					
 					/* SeaMonkey */
 					var bundle = document.getElementById("bundle_composeMsgs");
-					Services.prompt.alert(window, "Mail Merge: Error", bundle.getString("12511"));
+					Services.prompt.alert(window, "Mail Merge", bundle.getString("12511"));
 					return;
 					
 				} catch(e) {}
@@ -124,7 +124,6 @@ var mailmerge = {
 				
 			}
 			
-			mailmerge.editor = gMsgCompose.editor.outputToString("text/html", 4);
 			window.setTimeout(function() { mailmerge.compose(); }, 1000);
 			
 		}

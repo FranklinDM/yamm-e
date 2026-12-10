@@ -1,0 +1,39 @@
+<!ENTITY mailmerge.about.developer "Développeur:">
+<!ENTITY mailmerge.about.support "Support:">
+<!ENTITY mailmerge.about.license "Licence:">
+<!ENTITY mailmerge.about.donation "Don:">
+<!ENTITY mailmerge.about.euro "Euro">
+
+<!ENTITY mailmerge.compose.current "Actuel:">
+<!ENTITY mailmerge.compose.total "Total:">
+<!ENTITY mailmerge.compose.time "Temps:">
+<!ENTITY mailmerge.compose.progress "Progrès:">
+<!ENTITY mailmerge.compose.status "Statut:">
+
+<!ENTITY mailmerge.dialog.message "Message">
+<!ENTITY mailmerge.dialog.message.source "Source:">
+<!ENTITY mailmerge.dialog.message.delivermode "Mode de Livraison:">
+<!ENTITY mailmerge.dialog.message.attachments "Pièces Jointes:">
+
+<!ENTITY mailmerge.dialog.csv "CSV">
+<!ENTITY mailmerge.dialog.csv.file "Fichier:">
+<!ENTITY mailmerge.dialog.csv.characterset "Jeu de Caractères:">
+<!ENTITY mailmerge.dialog.csv.fielddelimiter "Délimiteur de Champ:">
+<!ENTITY mailmerge.dialog.csv.textdelimiter "Délimiteur de Texte:">
+<!ENTITY mailmerge.dialog.csv.browse "Parcourir">
+
+<!ENTITY mailmerge.dialog.batch "Lot">
+<!ENTITY mailmerge.dialog.batch.start "Démarrer:">
+<!ENTITY mailmerge.dialog.batch.stop "Arrêter:">
+<!ENTITY mailmerge.dialog.batch.pause "Pause:">
+
+<!ENTITY mailmerge.dialog.sendlater "Envoyer Plus Tard">
+<!ENTITY mailmerge.dialog.sendlater.at "À:">
+<!ENTITY mailmerge.dialog.sendlater.recur "Répétition:">
+<!ENTITY mailmerge.dialog.sendlater.every "Chaque:">
+
+<!ENTITY mailmerge.dialog.options "Options">
+<!ENTITY mailmerge.dialog.options.debug "Déboguer">
+
+<!ENTITY mailmerge.overlay.sendnow "Envoyer Maintenant">
+<!ENTITY mailmerge.overlay.sendlater "Envoyer Plus Tard">

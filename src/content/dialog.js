@@ -17,11 +17,6 @@ var mailmerge = {
 		document.getElementById("mailmerge-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.sendnow"), "Now");
 		document.getElementById("mailmerge-delivermode").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-format").appendItem(stringbundle.getString("mailmerge.dialog.format.both"), "Both");
-		document.getElementById("mailmerge-format").appendItem(stringbundle.getString("mailmerge.dialog.format.html"), "HTML");
-		document.getElementById("mailmerge-format").appendItem(stringbundle.getString("mailmerge.dialog.format.plaintext"), "PlainText");
-		document.getElementById("mailmerge-format").selectedIndex = 0;
-		
 		document.getElementById("mailmerge-characterset").appendItem(stringbundle.getString("mailmerge.dialog.characterset.utf8"), "UTF-8");
 		document.getElementById("mailmerge-characterset").appendItem(stringbundle.getString("mailmerge.dialog.characterset.windows1252"), "Windows-1252");
 		document.getElementById("mailmerge-characterset").selectedIndex = 0;
@@ -46,7 +41,6 @@ var mailmerge = {
 		
 		document.getElementById("mailmerge-source").value = prefs.getCharPref("source");
 		document.getElementById("mailmerge-delivermode").value = prefs.getCharPref("delivermode");
-		document.getElementById("mailmerge-format").value = prefs.getCharPref("format");
 		document.getElementById("mailmerge-attachments").value = prefs.getCharPref("attachments");
 		document.getElementById("mailmerge-file").value = prefs.getCharPref("file");
 		document.getElementById("mailmerge-characterset").value = prefs.getCharPref("characterset");
@@ -70,7 +64,6 @@ var mailmerge = {
 		
 		prefs.setCharPref("source", document.getElementById("mailmerge-source").value);
 		prefs.setCharPref("delivermode", document.getElementById("mailmerge-delivermode").value);
-		prefs.setCharPref("format", document.getElementById("mailmerge-format").value);
 		prefs.setCharPref("attachments", document.getElementById("mailmerge-attachments").value);
 		prefs.setCharPref("file", document.getElementById("mailmerge-file").value);
 		prefs.setCharPref("characterset", document.getElementById("mailmerge-characterset").value);

@@ -21,28 +21,24 @@
 	
 	<groupbox id="mailmerge-mail">
 		
-		<caption label="&mailmerge.dialog.mail;" />
+		<caption label="&mailmerge.dialog.message;" />
 		
 		<grid>
 			<columns>
-				<column style="width: 125px;" />
+				<column style="width: 150px;" />
 				<column style="width: 250px;" />
 			</columns>
 			<rows>
 				<row>
-					<label control="mailmerge-source" value="&mailmerge.dialog.mail.source;" />
+					<label control="mailmerge-source" value="&mailmerge.dialog.message.source;" />
 					<menulist id="mailmerge-source" oncommand="mailmerge.update()" />
 				</row>
 				<row>
-					<label control="mailmerge-delivermode" value="&mailmerge.dialog.mail.delivermode;" />
+					<label control="mailmerge-delivermode" value="&mailmerge.dialog.message.delivermode;" />
 					<menulist id="mailmerge-delivermode" oncommand="mailmerge.update()" />
 				</row>
 				<row>
-					<label control="mailmerge-format" value="&mailmerge.dialog.mail.format;" />
-					<menulist id="mailmerge-format" />
-				</row>
-				<row>
-					<label control="mailmerge-attachments" value="&mailmerge.dialog.mail.attachments;" />
+					<label control="mailmerge-attachments" value="&mailmerge.dialog.message.attachments;" />
 					<textbox id="mailmerge-attachments" />
 				</row>
 			</rows>
@@ -56,7 +52,7 @@
 		
 		<grid>
 			<columns>
-				<column style="width: 125px;" />
+				<column style="width: 150px;" />
 				<column style="width: 250px;" />
 			</columns>
 			<rows>
@@ -87,7 +83,7 @@
 		
 		<grid>
 			<columns>
-				<column style="width: 125px;" />
+				<column style="width: 150px;" />
 				<column style="width: 250px;" />
 			</columns>
 			<rows>
@@ -114,7 +110,7 @@
 		
 		<grid>
 			<columns>
-				<column style="width: 125px;" />
+				<column style="width: 150px;" />
 				<column style="width: 250px;" />
 			</columns>
 			<rows>

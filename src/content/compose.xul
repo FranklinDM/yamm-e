@@ -33,6 +33,15 @@
 				<label value="&mailmerge.compose.total;" style="text-align: right;" />
 				<label id="mailmerge-total" value="" style="text-align: right;" />
 			</row>
+		</rows>
+	</grid>
+	
+	<grid style="margin: 1em 0 1em 0;">
+		<columns>
+			<column style="width: 100px;" />
+			<column style="width: 100px;" />
+		</columns>
+		<rows>
 			<row>
 				<label value="&mailmerge.compose.time;" style="text-align: right;" />
 				<label id="mailmerge-time" value="" style="text-align: right;" />
@@ -43,12 +52,12 @@
 	<grid>
 		<columns>
 			<column style="width: 100px;" />
-			<column style="width: 400px;" />
+			<column style="width: 300px;" />
 		</columns>
 		<rows>
 			<row>
 				<label value="&mailmerge.compose.progress;" style="text-align: right;" />
-				<hbox><progressmeter id="mailmerge-progressmeter" max="1000" style="width: 350px;" /><label id="mailmerge-progress" value="" style="text-align: right;" /></hbox>
+				<hbox><progressmeter id="mailmerge-progressmeter" max="100" style="width: 250px;" /><label id="mailmerge-progress" value="" style="width: 50px; text-align: right;" /></hbox>
 			</row>
 			<row>
 				<label value="&mailmerge.compose.status;" style="text-align: right;" />
