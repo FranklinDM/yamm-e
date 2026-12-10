@@ -17,6 +17,8 @@
 		
 		function openURI(event) {
 			
+			event.preventDefault();
+			
 			var ioService = Components.classes["@mozilla.org/network/io-service;1"].getService(Components.interfaces.nsIIOService);
 			var uri = ioService.newURI(event.originalTarget.href, null, null);
 			
@@ -44,7 +46,7 @@
 	<separator/>
 	
 	<hbox><label value="&mailmerge.about.license;" style="font-weight: bold;" /></hbox>
-	<hbox><label value="GNU General Public License, Version 3.0" href="http://www.gnu.org/licenses/gpl-3.0.html" class="text-link" onclick="openURI(event)" /></hbox>
+	<hbox><label value="GNU General Public License, Version 3.0" href="https://www.gnu.org/licenses/gpl-3.0.html" class="text-link" onclick="openURI(event)" /></hbox>
 	
 	<separator/>
 	

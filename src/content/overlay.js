@@ -168,7 +168,7 @@ var mailmerge = {
 			
 		} catch(e) {}
 		
-		window.expandRecipients();
+		(window.expandRecipients && window.expandRecipients() || gMsgCompose.expandMailingLists());
 		
 		window.openDialog("chrome://mailmerge/content/compose.xul", "_blank", "chrome,dialog,modal,centerscreen", null);
 		window.close();

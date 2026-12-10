@@ -156,9 +156,13 @@ var mailmerge = {
 		filePicker.appendFilter("CSV", "*.csv");
 		filePicker.appendFilter("*", "*.*");
 		
-		if(filePicker.show() == Components.interfaces.nsIFilePicker.returnOK) {
-			document.getElementById("mailmerge-csv-file").value = filePicker.file.path;
-		}
+		filePicker.open(rv => {
+			
+			if(rv == Components.interfaces.nsIFilePicker.returnOK) {
+				document.getElementById("mailmerge-csv-file").value = filePicker.file.path;
+			}
+			
+		});
 		
 	},
 	
