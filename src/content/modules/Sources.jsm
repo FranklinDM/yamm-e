@@ -290,17 +290,24 @@ function csv(mailmerge, gMsgCompose, window) {
     mailmerge.prefs.fielddelimiter,
     mailmerge.prefs.textdelimiter,
   );
+  mailmerge.fileRows = file;
 
   /* array start */
   for (var row = 1; row < file.length; row++) {
     /* object start */
     var object = {};
+    var cols = [];
     for (var column = 0; column < file[0].length; column++) {
+      cols.push({
+        header: file[0][column] || "",
+        value: file[row][column] || "",
+      });
       if (file[0][column] == "") {
         continue;
       }
       object[file[0][column]] = file[row][column] || "";
     }
+    Object.defineProperty(object, "__cols", { value: cols, enumerable: false });
     /* object end */
 
     /* to start */
