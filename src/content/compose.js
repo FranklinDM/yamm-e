@@ -390,17 +390,22 @@ var mailmerge = {
 		*/
 		
 		/* compatibility start */
-		string = "{|}" + string;
+		if(string == "") { return [[]]; }
 		/* compatibility end */
 		
-		var objPattern = new RegExp("(^|" + fielddelimiter + "|\r\n|\r|\n)(?:[" + textdelimiter + "]([^" + textdelimiter + "]*(?:[" + textdelimiter + "][" + textdelimiter + "][^" + textdelimiter + "]*)*)[" + textdelimiter + "]|([^" + fielddelimiter + textdelimiter + "\r\n]*))", "g");
+		var objPattern = new RegExp("(\r\n|\r|\n|" + fielddelimiter + "|^)(?:[" + textdelimiter + "]([^" + textdelimiter + "]*(?:[" + textdelimiter + "][" + textdelimiter + "][^" + textdelimiter + "]*)*)[" + textdelimiter + "]|([^" + fielddelimiter + textdelimiter + "\r\n]*))", "g");
 		
-		var arrData = [[]], arrMatches = [];
+		var arrData = [], arrMatches = [];
 		while(arrMatches = objPattern.exec(string)) {
 			
 			var strMatchedValue = "";
 			
-			if(arrMatches[1].length && arrMatches[1] != fielddelimiter) {
+			if(arrMatches[1] == fielddelimiter && arrMatches.index == 0) {
+				arrData.push([]);
+				arrData[arrData.length - 1].push(strMatchedValue);
+			}
+			
+			if(arrMatches[1] != fielddelimiter) {
 				arrData.push([]);
 			}
 			
@@ -419,9 +424,9 @@ var mailmerge = {
 		/* compatibility start */
 		for(var row = 0; row < arrData[0].length; row++) {
 			
-			arrData[0][row] = arrData[0][row].replace(new RegExp('{', 'g'), '');
-			arrData[0][row] = arrData[0][row].replace(new RegExp('|', 'g'), '');
-			arrData[0][row] = arrData[0][row].replace(new RegExp('}', 'g'), '');
+			arrData[0][row] = arrData[0][row].replace(new RegExp('[{]', 'g'), '');
+			arrData[0][row] = arrData[0][row].replace(new RegExp('[|]', 'g'), '');
+			arrData[0][row] = arrData[0][row].replace(new RegExp('[}]', 'g'), '');
 			
 		}
 		/* compatibility end */
