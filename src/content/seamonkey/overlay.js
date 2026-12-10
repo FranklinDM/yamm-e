@@ -110,37 +110,14 @@ var mailmergeOverlay = {
 			}
 			/* body end */
 			
-			/* delivermode start */
-			var delivermode;
-			if(mailmergeOverlay.delivermode == "SaveAsDraft") {
-				delivermode = nsIMsgCompDeliverMode.SaveAsDraft;
-			}
-			if(mailmergeOverlay.delivermode == "Later") {
-				delivermode = nsIMsgCompDeliverMode.Later;
-			}
-			if(mailmergeOverlay.delivermode == "Now") {
-				delivermode = nsIMsgCompDeliverMode.Now;
-			}
-			/* delivermode end */
-			
-			/* format start */
-			var format;
-			if(mailmergeOverlay.format == "HTML") {
-				format = Components.interfaces.nsIMsgCompFormat.HTML;
-			}
-			if(mailmergeOverlay.format == "PlainText") {
-				format = Components.interfaces.nsIMsgCompFormat.PlainText;
-			}
-			/* format end */
-			
-			if(to[i] == "") { continue; }
+			if(to[i] == "" || to[i].indexOf("@") == -1) { continue; }
 			
 			mailmergeOverlay.dump("Mail Merge: To" + "\n" + to[i]);
 			mailmergeOverlay.dump("Mail Merge: Subject" + "\n" + subject);
 			mailmergeOverlay.dump("Mail Merge: Body" + "\n" + body);
 			mailmergeOverlay.dump("Mail Merge: Attachments" + "\n" + attachments);
 			
-			mailmergeOverlay.compose(to[i], "", "", subject, body, attachments, delivermode, format);
+			mailmergeOverlay.compose(to[i], "", "", subject, body, attachments);
 			
 		}
 		/* compose end */
@@ -244,30 +221,7 @@ var mailmergeOverlay = {
 			}
 			/* body end */
 			
-			/* delivermode start */
-			var delivermode;
-			if(mailmergeOverlay.delivermode == "SaveAsDraft") {
-				delivermode = nsIMsgCompDeliverMode.SaveAsDraft;
-			}
-			if(mailmergeOverlay.delivermode == "Later") {
-				delivermode = nsIMsgCompDeliverMode.Later;
-			}
-			if(mailmergeOverlay.delivermode == "Now") {
-				delivermode = nsIMsgCompDeliverMode.Now;
-			}
-			/* delivermode end */
-			
-			/* format start */
-			var format;
-			if(mailmergeOverlay.format == "HTML") {
-				format = Components.interfaces.nsIMsgCompFormat.HTML;
-			}
-			if(mailmergeOverlay.format == "PlainText") {
-				format = Components.interfaces.nsIMsgCompFormat.PlainText;
-			}
-			/* format end */
-			
-			if(to == "") { continue; }
+			if(to == "" || to.indexOf("@") == -1) { continue; }
 			
 			mailmergeOverlay.dump("Mail Merge: To" + "\n" + to);
 			mailmergeOverlay.dump("Mail Merge: Cc" + "\n" + cc);
@@ -276,7 +230,7 @@ var mailmergeOverlay = {
 			mailmergeOverlay.dump("Mail Merge: Body" + "\n" + body);
 			mailmergeOverlay.dump("Mail Merge: Attachments" + "\n" + attachments);
 			
-			mailmergeOverlay.compose(to, cc, bcc, subject, body, attachments, delivermode, format);
+			mailmergeOverlay.compose(to, cc, bcc, subject, body, attachments);
 			
 		}
 		/* compose end */
@@ -286,7 +240,7 @@ var mailmergeOverlay = {
 		
 	},
 	
-	compose: function(to, cc, bcc, subject, body, attachments, delivermode, format) {
+	compose: function(to, cc, bcc, subject, body, attachments) {
 		
 		var compose = Components.classes["@mozilla.org/messengercompose/compose;1"].createInstance(Components.interfaces.nsIMsgCompose);
 		var composeParams = Components.classes["@mozilla.org/messengercompose/composeparams;1"].createInstance(Components.interfaces.nsIMsgComposeParams);
@@ -323,7 +277,7 @@ var mailmergeOverlay = {
 		var attachments = attachments.split(",");
 		for(var i = 0; i < attachments.length; i++) {
 			
-			if(attachments[i] == "") { continue; }
+			if(attachments[i] == "" || attachments[i] == "http://" || attachments[i] == "https://" || attachments[i] == "ftp://" || attachments[i] == "file://") { continue; }
 			
 			var attachment = Components.classes["@mozilla.org/messengercompose/attachment;1"].createInstance(Components.interfaces.nsIMsgAttachment);
 			attachment.url = attachments[i];
@@ -333,11 +287,45 @@ var mailmergeOverlay = {
 		}
 		/* attachments end */
 		
+		/* delivermode start */
+		var delivermode;
+		if(mailmergeOverlay.delivermode == "SaveAsDraft") {
+			delivermode = nsIMsgCompDeliverMode.SaveAsDraft;
+		}
+		if(mailmergeOverlay.delivermode == "Later") {
+			delivermode = nsIMsgCompDeliverMode.Later;
+		}
+		if(mailmergeOverlay.delivermode == "Now") {
+			delivermode = nsIMsgCompDeliverMode.Now;
+		}
+		/* delivermode end */
+		
+		/* format start */
+		var format;
+		if(mailmergeOverlay.format == "HTML") {
+			format = Components.interfaces.nsIMsgCompFormat.HTML;
+		}
+		if(mailmergeOverlay.format == "PlainText") {
+			format = Components.interfaces.nsIMsgCompFormat.PlainText;
+		}
+		/* format end */
+		
 		composeParams.composeFields = compFields;
 		composeParams.format = format;
 		
-		compose.Initialize(null, composeParams);
-		compose.SendMsg(delivermode, getCurrentIdentity(), getCurrentAccountKey(), null, null);
+		try {
+			
+			/* Thunderbird 3.3 / SeaMonkey 2.1 */
+			compose.initialize(composeParams);
+			compose.SendMsg(delivermode, getCurrentIdentity(), getCurrentAccountKey(), null, null);
+			
+		} catch(e) {
+			
+			/* Thunderbird 3.1 / Thunderbid 3.0 / SeaMonkey 2.0 */
+			compose.Initialize(null, composeParams);
+			compose.SendMsg(delivermode, getCurrentIdentity(), getCurrentAccountKey(), null, null);
+			
+		}
 		
 	},
 	
@@ -382,6 +370,8 @@ var mailmergeOverlay = {
 	},
 	
 	csv: function(string, first, current) {
+		
+		if(!first || !current) { return string; }
 		
 		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}])", "g");
 		//var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");

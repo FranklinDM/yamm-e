@@ -18,8 +18,8 @@
 		
 		<grid>
 			<columns>
-				<column width="125px" />
-				<column width="225px" />
+				<column style="width: 125px;" />
+				<column style="width: 225px;" />
 			</columns>
 			<rows>
 				<row>
@@ -49,8 +49,8 @@
 		
 		<grid>
 			<columns>
-				<column width="125px" />
-				<column width="225px" />
+				<column style="width: 125px;" />
+				<column style="width: 225px;" />
 			</columns>
 			<rows>
 				<row>
@@ -80,8 +80,8 @@
 		
 		<grid>
 			<columns>
-				<column width="125px" />
-				<column width="225px" />
+				<column style="width: 125px;" />
+				<column style="width: 225px;" />
 			</columns>
 			<rows>
 				<row>

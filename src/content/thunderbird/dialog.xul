@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<?xml-stylesheet href="chrome://global/skin/global.css" type="text/css"?>
+
+<dialog
+	id="mailmerge-dialog"
+	xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+	title="Mail Merge"
+	buttons="accept,cancel"
+	ondialogaccept="mailmergeDialog.accept()"
+	ondialogcancel=""
+	onload="mailmergeDialog.init()">
+	
+	<script type="application/x-javascript" src="chrome://mailmerge/content/dialog.js" />
+	
+	<groupbox id="mailmerge-mail">
+		
+		<caption label="Mail" />
+		
+		<grid>
+			<columns>
+				<column style="width: 125px;" />
+				<column style="width: 225px;" />
+			</columns>
+			<rows>
+				<row>
+					<label control="mailmerge-action" value="" />
+					<menulist id="mailmerge-action" oncommand="mailmergeDialog.action()" />
+				</row>
+				<row>
+					<label control="mailmerge-delivermode" value="Deliver Mode:" />
+					<menulist id="mailmerge-delivermode" />
+				</row>
+				<row>
+					<label control="mailmerge-format" value="Format:" />
+					<menulist id="mailmerge-format" />
+				</row>
+				<row>
+					<label control="mailmerge-attachments" value="Attachments:" />
+					<textbox id="mailmerge-attachments" />
+				</row>
+			</rows>
+		</grid>
+		
+	</groupbox>
+	
+	<groupbox id="mailmerge-file">
+		
+		<caption label="File" />
+		
+		<grid>
+			<columns>
+				<column style="width: 125px;" />
+				<column style="width: 225px;" />
+			</columns>
+			<rows>
+				<row>
+					<button label="Browse" oncommand="mailmergeDialog.browse()" />
+					<textbox id="mailmerge-filename" />
+				</row>
+				<row>
+					<label control="mailmerge-characterset" value="Character Set:" />
+					<menulist id="mailmerge-characterset" editable="true" />
+				</row>
+				<row>
+					<label control="mailmerge-fielddelimiter" value="Field Delimiter:" />
+					<menulist id="mailmerge-fielddelimiter" />
+				</row>
+				<row>
+					<label control="mailmerge-textdelimiter" value="Text Delimiter:" />
+					<menulist id="mailmerge-textdelimiter" />
+				</row>
+			</rows>
+		</grid>
+		
+	</groupbox>
+	
+	<groupbox id="mailmerge-batch">
+		
+		<caption label="Batch" />
+		
+		<grid>
+			<columns>
+				<column style="width: 125px;" />
+				<column style="width: 225px;" />
+			</columns>
+			<rows>
+				<row>
+					<label control="mailmerge-start" value="Start:" />
+					<textbox id="mailmerge-start" />
+				</row>
+				<row>
+					<label control="mailmerge-stop" value="Stop:" />
+					<textbox id="mailmerge-stop" />
+				</row>
+			</rows>
+		</grid>
+		
+	</groupbox>
+	
+	<groupbox id="mailmerge-options">
+		
+		<caption label="Options" />
+		
+		<checkbox
+			id="mailmerge-debug"
+			label="Debug" />
+		
+	</groupbox>
+	
+</dialog>
