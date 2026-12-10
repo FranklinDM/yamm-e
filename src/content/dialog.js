@@ -6,41 +6,42 @@ var mailmerge = {
 	init: function() {
 		
 		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
+		var stringbundle = document.getElementById("mailmerge-stringbundle");
 		
-		document.getElementById("mailmerge-source").appendItem("Address Book", "AddressBook");
-		document.getElementById("mailmerge-source").appendItem("CSV", "CSV");
+		document.getElementById("mailmerge-source").appendItem(stringbundle.getString("mailmerge.dialog.source.addressbook"), "AddressBook");
+		document.getElementById("mailmerge-source").appendItem(stringbundle.getString("mailmerge.dialog.source.csv"), "CSV");
 		document.getElementById("mailmerge-source").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-delivermode").appendItem("Save As Draft", "SaveAsDraft");
-		document.getElementById("mailmerge-delivermode").appendItem("Send Later", "Later");
-		document.getElementById("mailmerge-delivermode").appendItem("Send Now", "Now");
+		document.getElementById("mailmerge-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.saveasdraft"), "SaveAsDraft");
+		document.getElementById("mailmerge-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.sendlater"), "Later");
+		document.getElementById("mailmerge-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.sendnow"), "Now");
 		document.getElementById("mailmerge-delivermode").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-format").appendItem("Both", "Both");
-		document.getElementById("mailmerge-format").appendItem("HTML", "HTML");
-		document.getElementById("mailmerge-format").appendItem("Plain Text", "PlainText");
+		document.getElementById("mailmerge-format").appendItem(stringbundle.getString("mailmerge.dialog.format.both"), "Both");
+		document.getElementById("mailmerge-format").appendItem(stringbundle.getString("mailmerge.dialog.format.html"), "HTML");
+		document.getElementById("mailmerge-format").appendItem(stringbundle.getString("mailmerge.dialog.format.plaintext"), "PlainText");
 		document.getElementById("mailmerge-format").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-characterset").appendItem("UTF-8", "UTF-8");
-		document.getElementById("mailmerge-characterset").appendItem("Windows-1252", "Windows-1252");
+		document.getElementById("mailmerge-characterset").appendItem(stringbundle.getString("mailmerge.dialog.characterset.utf8"), "UTF-8");
+		document.getElementById("mailmerge-characterset").appendItem(stringbundle.getString("mailmerge.dialog.characterset.windows1252"), "Windows-1252");
 		document.getElementById("mailmerge-characterset").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-fielddelimiter").appendItem(",", ",", "(comma)");
-		document.getElementById("mailmerge-fielddelimiter").appendItem(";", ";", "(semicolon)");
-		document.getElementById("mailmerge-fielddelimiter").appendItem(":", ":", "(colon)");
-		document.getElementById("mailmerge-fielddelimiter").appendItem("Tab", "\t", "(tab)");
+		document.getElementById("mailmerge-fielddelimiter").appendItem(",", ",", stringbundle.getString("mailmerge.dialog.fielddelimiter.comma"));
+		document.getElementById("mailmerge-fielddelimiter").appendItem(";", ";", stringbundle.getString("mailmerge.dialog.fielddelimiter.semicolon"));
+		document.getElementById("mailmerge-fielddelimiter").appendItem(":", ":", stringbundle.getString("mailmerge.dialog.fielddelimiter.colon"));
+		document.getElementById("mailmerge-fielddelimiter").appendItem("Tab", "\t", stringbundle.getString("mailmerge.dialog.fielddelimiter.tab"));
 		document.getElementById("mailmerge-fielddelimiter").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-textdelimiter").appendItem("\"", "\"", "(double quote)");
-		document.getElementById("mailmerge-textdelimiter").appendItem("\'", "\'", "(single quote)");
-		document.getElementById("mailmerge-textdelimiter").appendItem("", "", "(none)");
+		document.getElementById("mailmerge-textdelimiter").appendItem("\"", "\"", stringbundle.getString("mailmerge.dialog.textdelimiter.doublequote"));
+		document.getElementById("mailmerge-textdelimiter").appendItem("\'", "\'", stringbundle.getString("mailmerge.dialog.textdelimiter.singlequote"));
+		document.getElementById("mailmerge-textdelimiter").appendItem("", "", stringbundle.getString("mailmerge.dialog.textdelimiter.none"));
 		document.getElementById("mailmerge-textdelimiter").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-recur").appendItem("None", "");
-		document.getElementById("mailmerge-recur").appendItem("Daily", "daily");
-		document.getElementById("mailmerge-recur").appendItem("Weekly", "weekly");
-		document.getElementById("mailmerge-recur").appendItem("Monthly", "monthly");
-		document.getElementById("mailmerge-recur").appendItem("Yearly", "yearly");
+		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.none"), "");
+		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.daily"), "daily");
+		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.weekly"), "weekly");
+		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.monthly"), "monthly");
+		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.yearly"), "yearly");
 		document.getElementById("mailmerge-recur").selectedIndex = 0;
 		
 		document.getElementById("mailmerge-source").value = prefs.getCharPref("source");

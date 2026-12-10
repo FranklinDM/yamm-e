@@ -29,7 +29,7 @@ var gProgressListener = {
 		
 		document.getElementById("mailmerge-status").value = aMessage;
 		
-		var string = document.getElementById("mailmerge-stringbundle").getString("12539");
+		var string = window.opener.document.getElementById("bundle_composeMsgs").getString("12539");
 		if(string == aMessage) {
 			
 			/* mailmerge.dump("NS_MSG_START_COPY_MESSAGE_COMPLETE"); */
@@ -57,6 +57,12 @@ var mailmerge = {
 		gMsgCompose = window.opener.gMsgCompose;
 		gMsgCompose.checkAndPopulateRecipients(true, false, {});
 		/* gMsgCompose end */
+		
+		window.setTimeout(function() { mailmerge.delay(); }, 1000);
+		
+	},
+	
+	delay: function() {
 		
 		/* dialog start */
 		var dialog = "";
@@ -187,7 +193,7 @@ var mailmerge = {
 				
 			} catch(e) {
 				
-				alert("Mail Merge: Error" + "\n" + e.message);
+				Services.prompt.alert(window, "Mail Merge: Error", e.message);
 				mailmerge.dump("Mail Merge: Error" + "\n" + e);
 				window.close();
 				return;
@@ -229,7 +235,7 @@ var mailmerge = {
 			
 		} catch(e) {
 			
-			alert("Mail Merge: Error" + "\n" + e.message);
+			Services.prompt.alert(window, "Mail Merge: Error", e.message);
 			mailmerge.dump("Mail Merge: Error" + "\n" + e);
 			window.close();
 			return;
@@ -422,7 +428,7 @@ var mailmerge = {
 				
 			} catch(e) {
 				
-				alert("Mail Merge: Error" + "\n" + e.message);
+				Services.prompt.alert(window, "Mail Merge: Error", e.message);
 				mailmerge.dump("Mail Merge: Error" + "\n" + e);
 				window.close();
 				return;
@@ -442,7 +448,7 @@ var mailmerge = {
 				
 			} catch(e) {
 				
-				alert("Mail Merge: Error" + "\n" + e.message);
+				Services.prompt.alert(window, "Mail Merge: Error", e.message);
 				mailmerge.dump("Mail Merge: Error" + "\n" + e);
 				window.close();
 				return;
@@ -477,7 +483,7 @@ var mailmerge = {
 				
 			} catch(e) {
 				
-				alert("Mail Merge: Error" + "\n" + e.message);
+				Services.prompt.alert(window, "Mail Merge: Error", e.message);
 				mailmerge.dump("Mail Merge: Error" + "\n" + e);
 				window.close();
 				return;
@@ -552,7 +558,7 @@ var mailmerge = {
 			
 		} catch(e) {
 			
-			alert("Mail Merge: Error" + "\n" + e.message);
+			Services.prompt.alert(window, "Mail Merge: Error", e.message);
 			mailmerge.dump("Mail Merge: Error" + "\n" + e);
 			window.close();
 			return;
@@ -567,7 +573,7 @@ var mailmerge = {
 			
 		} catch(e) {
 			
-			alert("Mail Merge: Error" + "\n" + e.message);
+			Services.prompt.alert(window, "Mail Merge: Error", e.message);
 			mailmerge.dump("Mail Merge: Error" + "\n" + e);
 			window.close();
 			return;
@@ -584,7 +590,7 @@ var mailmerge = {
 			
 		} catch(e) {
 			
-			alert("Mail Merge: Error" + "\n" + e.message);
+			Services.prompt.alert(window, "Mail Merge: Error", e.message);
 			mailmerge.dump("Mail Merge: Error" + "\n" + e);
 			window.close();
 			return;

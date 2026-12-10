@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <?xml-stylesheet href="chrome://global/skin/global.css" type="text/css"?>
 
-<!DOCTYPE window SYSTEM "chrome://messenger/locale/messengercompose/messengercompose.dtd">
+<!DOCTYPE window SYSTEM "chrome://mailmerge/locale/mailmerge.dtd">
 
 <overlay
 	id="mailmerge"
@@ -10,7 +10,7 @@
 	<script type="application/x-javascript" src="chrome://mailmerge/content/overlay.js" />
 	
 	<stringbundleset>
-		<stringbundle id="mailmerge-stringbundle" src="chrome://messenger/locale/messengercompose/composeMsgs.properties" />
+		<stringbundle id="mailmerge-stringbundle" src="chrome://mailmerge/locale/mailmerge.properties" />
 	</stringbundleset>
 	
 	<menupopup id="menu_FilePopup">
@@ -37,12 +37,12 @@
 		<menupopup>
 			<menuitem
 				id="mailmerge-sendnow"
-				label="&sendNowCmd.label;"
+				label="&mailmerge.overlay.sendnow;"
 				command="cmd_sendNow"
 				class="menuitem-iconic" />
 			<menuitem
 				id="mailmerge-sendlater"
-				label="&sendLaterCmd.label;"
+				label="&mailmerge.overlay.sendlater;"
 				command="cmd_sendLater"
 				class="menuitem-iconic" />
 			<menuseparator />

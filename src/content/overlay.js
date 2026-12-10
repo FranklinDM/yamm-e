@@ -15,8 +15,8 @@ var mailmerge = {
 			
 			if(!gMsgCompose.compFields.to) {
 				
-				var string = document.getElementById("mailmerge-stringbundle").getString("12511");
-				alert("Mail Merge: Error" + "\n" + string);
+				var string = document.getElementById("bundle_composeMsgs").getString("12511");
+				Services.prompt.alert(window, "Mail Merge: Error", string);
 				return;
 				
 			}
@@ -40,8 +40,8 @@ var mailmerge = {
 			
 			if(!gMsgCompose.compFields.to) {
 				
-				var string = document.getElementById("mailmerge-stringbundle").getString("12511");
-				alert("Mail Merge: Error" + "\n" + string);
+				var string = document.getElementById("bundle_composeMsgs").getString("12511");
+				Services.prompt.alert(window, "Mail Merge: Error", string);
 				return;
 				
 			}
