@@ -1,4 +1,4 @@
-pref("extensions.mailmerge.action", 'massmail');
+pref("extensions.mailmerge.source", 'AddressBook');
 pref("extensions.mailmerge.delivermode", 'Later');
 pref("extensions.mailmerge.format", 'HTML');
 pref("extensions.mailmerge.attachments", '');
@@ -8,4 +8,5 @@ pref("extensions.mailmerge.fielddelimiter", ',');
 pref("extensions.mailmerge.textdelimiter", '"');
 pref("extensions.mailmerge.start", '');
 pref("extensions.mailmerge.stop", '');
+pref("extensions.mailmerge.pause", '');
 pref("extensions.mailmerge.debug", false);

@@ -5,9 +5,10 @@
 	id="mailmerge-dialog"
 	xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
 	title="Mail Merge"
-	buttons="accept,cancel"
+	buttons="accept,cancel,help"
 	ondialogaccept="mailmergeDialog.accept()"
 	ondialogcancel=""
+	ondialoghelp="mailmergeDialog.help()"
 	onload="mailmergeDialog.init()">
 	
 	<script type="application/x-javascript" src="chrome://mailmerge/content/dialog.js" />
@@ -23,8 +24,8 @@
 			</columns>
 			<rows>
 				<row>
-					<label control="mailmerge-action" value="" />
-					<menulist id="mailmerge-action" oncommand="mailmergeDialog.action()" />
+					<label control="mailmerge-source" value="" />
+					<menulist id="mailmerge-source" oncommand="mailmergeDialog.source()" />
 				</row>
 				<row>
 					<label control="mailmerge-delivermode" value="Deliver Mode:" />
@@ -91,6 +92,10 @@
 				<row>
 					<label control="mailmerge-stop" value="Stop:" />
 					<textbox id="mailmerge-stop" />
+				</row>
+				<row>
+					<label control="mailmerge-pause" value="Pause:" />
+					<textbox id="mailmerge-pause" />
 				</row>
 			</rows>
 		</grid>

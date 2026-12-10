@@ -4,9 +4,9 @@ var mailmergeDialog = {
 		
 		var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefService).getBranch("extensions.mailmerge.");
 		
-		document.getElementById("mailmerge-action").appendItem("Mass Mail", "massmail", "(addressbook)");
-		document.getElementById("mailmerge-action").appendItem("Personal Mail", "personalmail", "(csv)");
-		document.getElementById("mailmerge-action").selectedIndex = 0;
+		document.getElementById("mailmerge-source").appendItem("Address Book", "AddressBook");
+		document.getElementById("mailmerge-source").appendItem("CSV", "CSV");
+		document.getElementById("mailmerge-source").selectedIndex = 0;
 		
 		document.getElementById("mailmerge-delivermode").appendItem("Save As Draft", "SaveAsDraft");
 		document.getElementById("mailmerge-delivermode").appendItem("Send Later", "Later");
@@ -33,7 +33,7 @@ var mailmergeDialog = {
 		document.getElementById("mailmerge-textdelimiter").appendItem("", "", "(none)");
 		document.getElementById("mailmerge-textdelimiter").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-action").value = prefs.getCharPref("action");
+		document.getElementById("mailmerge-source").value = prefs.getCharPref("source");
 		document.getElementById("mailmerge-delivermode").value = prefs.getCharPref("delivermode");
 		document.getElementById("mailmerge-format").value = prefs.getCharPref("format");
 		document.getElementById("mailmerge-attachments").value = prefs.getCharPref("attachments");
@@ -43,9 +43,10 @@ var mailmergeDialog = {
 		document.getElementById("mailmerge-textdelimiter").value = prefs.getCharPref("textdelimiter");
 		document.getElementById("mailmerge-start").value = prefs.getCharPref("start");
 		document.getElementById("mailmerge-stop").value = prefs.getCharPref("stop");
+		document.getElementById("mailmerge-pause").value = prefs.getCharPref("pause");
 		document.getElementById("mailmerge-debug").checked = prefs.getBoolPref("debug");
 		
-		mailmergeDialog.action();
+		mailmergeDialog.source();
 		
 	},
 	
@@ -53,7 +54,7 @@ var mailmergeDialog = {
 		
 		var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefService).getBranch("extensions.mailmerge.");
 		
-		prefs.setCharPref("action", document.getElementById("mailmerge-action").value);
+		prefs.setCharPref("source", document.getElementById("mailmerge-source").value);
 		prefs.setCharPref("delivermode", document.getElementById("mailmerge-delivermode").value);
 		prefs.setCharPref("format", document.getElementById("mailmerge-format").value);
 		prefs.setCharPref("attachments", document.getElementById("mailmerge-attachments").value);
@@ -63,16 +64,16 @@ var mailmergeDialog = {
 		prefs.setCharPref("textdelimiter", document.getElementById("mailmerge-textdelimiter").value);
 		prefs.setCharPref("start", document.getElementById("mailmerge-start").value);
 		prefs.setCharPref("stop", document.getElementById("mailmerge-stop").value);
+		prefs.setCharPref("pause", document.getElementById("mailmerge-pause").value);
 		prefs.setBoolPref("debug", document.getElementById("mailmerge-debug").checked);
 		
 		window.arguments[0].accept = true;
 		
 	},
 	
-	action: function() {
+	help: function() {
 		
-		document.getElementById("mailmerge-file").hidden = (document.getElementById("mailmerge-action").value == "massmail");
-		window.sizeToContent();
+		window.openDialog("chrome://mailmerge/content/about.xul", "_blank", "chrome,dialog,modal,centerscreen", null);
 		
 	},
 	
@@ -86,6 +87,13 @@ var mailmergeDialog = {
 		if(filePicker.show() == Components.interfaces.nsIFilePicker.returnOK) {
 			document.getElementById("mailmerge-filename").value = filePicker.file.path;
 		}
+		
+	},
+	
+	source: function() {
+		
+		document.getElementById("mailmerge-file").hidden = !(document.getElementById("mailmerge-source").value == "CSV");
+		window.sizeToContent();
 		
 	}
 	
