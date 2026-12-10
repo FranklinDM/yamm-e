@@ -134,9 +134,6 @@ var mailmerge = {
 		mailmerge.prefs.source = prefs.getCharPref("source");
 		mailmerge.prefs.delivermode = prefs.getCharPref("delivermode");
 		mailmerge.prefs.attachments = prefs.getCharPref("attachments");
-		mailmerge.prefs.cardbook = prefs.getComplexValue("cardbook", Components.interfaces.nsISupportsString).data;
-		mailmerge.prefs.addressbook = prefs.getComplexValue("addressbook", Components.interfaces.nsISupportsString).data;
-		mailmerge.prefs.file = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
 		mailmerge.prefs.characterset = prefs.getCharPref("characterset");
 		mailmerge.prefs.fielddelimiter = prefs.getCharPref("fielddelimiter");
 		mailmerge.prefs.textdelimiter = prefs.getCharPref("textdelimiter");
@@ -148,6 +145,24 @@ var mailmerge = {
 		mailmerge.prefs.every = prefs.getCharPref("every");
 		mailmerge.prefs.connections = prefs.getIntPref("connections");
 		mailmerge.prefs.debug = prefs.getBoolPref("debug");
+		
+		try {
+			
+			/* Thunderbird 52 */
+			mailmerge.prefs.cardbook = prefs.getComplexValue("cardbook", Components.interfaces.nsISupportsString).data;
+			mailmerge.prefs.addressbook = prefs.getComplexValue("addressbook", Components.interfaces.nsISupportsString).data;
+			mailmerge.prefs.file = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
+			
+		} catch(e) {}
+		
+		try {
+			
+			/* Thunderbird 57 */
+			mailmerge.prefs.cardbook = prefs.getStringPref("cardbook");
+			mailmerge.prefs.addressbook = prefs.getStringPref("addressbook");
+			mailmerge.prefs.file = prefs.getStringPref("file");
+			
+		} catch(e) {}
 		
 	},
 	

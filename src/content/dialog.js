@@ -51,9 +51,6 @@ var mailmerge = {
 		document.getElementById("mailmerge-message-source").value = prefs.getCharPref("source");
 		document.getElementById("mailmerge-message-delivermode").value = prefs.getCharPref("delivermode");
 		document.getElementById("mailmerge-message-attachments").value = prefs.getCharPref("attachments");
-		document.getElementById("mailmerge-cardbook-cardbook").value = prefs.getComplexValue("cardbook", Components.interfaces.nsISupportsString).data;
-		document.getElementById("mailmerge-addressbook-addressbook").value = prefs.getComplexValue("addressbook", Components.interfaces.nsISupportsString).data;
-		document.getElementById("mailmerge-csv-file").value = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
 		document.getElementById("mailmerge-csv-characterset").value = prefs.getCharPref("characterset");
 		document.getElementById("mailmerge-csv-fielddelimiter").value = prefs.getCharPref("fielddelimiter");
 		document.getElementById("mailmerge-csv-textdelimiter").value = prefs.getCharPref("textdelimiter");
@@ -64,6 +61,24 @@ var mailmerge = {
 		document.getElementById("mailmerge-sendlater-recur").value = prefs.getCharPref("recur");
 		document.getElementById("mailmerge-sendlater-every").value = prefs.getCharPref("every");
 		document.getElementById("mailmerge-options-debug").checked = prefs.getBoolPref("debug");
+		
+		try {
+			
+			/* Thunderbird 52 */
+			document.getElementById("mailmerge-cardbook-cardbook").value = prefs.getComplexValue("cardbook", Components.interfaces.nsISupportsString).data;
+			document.getElementById("mailmerge-addressbook-addressbook").value = prefs.getComplexValue("addressbook", Components.interfaces.nsISupportsString).data;
+			document.getElementById("mailmerge-csv-file").value = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
+			
+		} catch(e) {}
+		
+		try {
+			
+			/* Thunderbird 57 */
+			document.getElementById("mailmerge-cardbook-cardbook").value = prefs.getStringPref("cardbook");
+			document.getElementById("mailmerge-addressbook-addressbook").value = prefs.getStringPref("addressbook");
+			document.getElementById("mailmerge-csv-file").value = prefs.getStringPref("file");
+			
+		} catch(e) {}
 		
 		mailmerge.update();
 		
@@ -87,17 +102,30 @@ var mailmerge = {
 		prefs.setCharPref("every", document.getElementById("mailmerge-sendlater-every").value);
 		prefs.setBoolPref("debug", document.getElementById("mailmerge-options-debug").checked);
 		
-		var string = Components.classes["@mozilla.org/supports-string;1"].createInstance(Components.interfaces.nsISupportsString);
-		string.data = document.getElementById("mailmerge-cardbook-cardbook").value;
-		prefs.setComplexValue("cardbook", Components.interfaces.nsISupportsString, string);
+		try {
+			
+			/* Thunderbird 52 */
+			var string = Components.classes["@mozilla.org/supports-string;1"].createInstance(Components.interfaces.nsISupportsString);
+			
+			string.data = document.getElementById("mailmerge-cardbook-cardbook").value;
+			prefs.setComplexValue("cardbook", Components.interfaces.nsISupportsString, string);
+			
+			string.data = document.getElementById("mailmerge-addressbook-addressbook").value;
+			prefs.setComplexValue("addressbook", Components.interfaces.nsISupportsString, string);
+			
+			string.data = document.getElementById("mailmerge-csv-file").value;
+			prefs.setComplexValue("file", Components.interfaces.nsISupportsString, string);
+			
+		} catch(e) {}
 		
-		var string = Components.classes["@mozilla.org/supports-string;1"].createInstance(Components.interfaces.nsISupportsString);
-		string.data = document.getElementById("mailmerge-addressbook-addressbook").value;
-		prefs.setComplexValue("addressbook", Components.interfaces.nsISupportsString, string);
-		
-		var string = Components.classes["@mozilla.org/supports-string;1"].createInstance(Components.interfaces.nsISupportsString);
-		string.data = document.getElementById("mailmerge-csv-file").value;
-		prefs.setComplexValue("file", Components.interfaces.nsISupportsString, string);
+		try {
+			
+			/* Thunderbird 57 */
+			prefs.setStringPref("cardbook", document.getElementById("mailmerge-cardbook-cardbook").value);
+			prefs.setStringPref("addressbook", document.getElementById("mailmerge-addressbook-addressbook").value);
+			prefs.setStringPref("file", document.getElementById("mailmerge-csv-file").value);
+			
+		} catch(e) {}
 		
 		window.arguments[0].accept = true;
 		

@@ -5,7 +5,7 @@
 	
 	<em:id>mailmerge@example.net</em:id>
 	<em:name>Mail Merge</em:name>
-	<em:version>4.10.0</em:version>
+	<em:version>4.11.0</em:version>
 	<em:description>Mass Mail and Personal Mail</em:description>
 	<em:creator>Alexander Bergmann</em:creator>
 	<em:type>2</em:type>
