@@ -633,7 +633,11 @@ var mailmergeSyntax = (function () {
       return { kind: "endeach" };
     }
 
-    if (content.charAt(0) === "#" || content.charAt(0) === ":" || content.charAt(0) === "/") {
+    if (
+      content.charAt(0) === "#" ||
+      content.charAt(0) === ":" ||
+      content.charAt(0) === "/"
+    ) {
       return null;
     }
 
@@ -708,7 +712,10 @@ var mailmergeSyntax = (function () {
     while (i < text.length) {
       var c = text.charAt(i);
 
-      if (c === "\\" && (text.charAt(i + 1) === "{" || text.charAt(i + 1) === "}")) {
+      if (
+        c === "\\" &&
+        (text.charAt(i + 1) === "{" || text.charAt(i + 1) === "}")
+      ) {
         buffer += text.charAt(i + 1);
         i += 2;
         continue;
@@ -854,7 +861,10 @@ var mailmergeSyntax = (function () {
           case "if":
             for (var b = 0; b < node.branches.length; b++) {
               var branch = node.branches[b];
-              if (branch.cond === null || evaluate(branch.cond, scope, helpers)) {
+              if (
+                branch.cond === null ||
+                evaluate(branch.cond, scope, helpers)
+              ) {
                 out += renderNodes(branch.children, scope, helpers);
                 break;
               }
@@ -889,7 +899,11 @@ var mailmergeSyntax = (function () {
       return text;
     }
 
-    return renderNodes(parseTemplate(text), scope || Object.create(null), helpers || null);
+    return renderNodes(
+      parseTemplate(text),
+      scope || Object.create(null),
+      helpers || null,
+    );
   }
 
   function hasSyntax(text) {
@@ -934,7 +948,6 @@ var mailmergeSyntax = (function () {
   function unprotect(text) {
     return text.split(COMMA).join(",").split(SEMICOLON).join(";");
   }
-
 
   /* data scope */
 

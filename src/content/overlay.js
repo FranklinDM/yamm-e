@@ -1,6 +1,6 @@
 "use strict";
 Components.utils.import("resource://gre/modules/Services.jsm");
-Components.utils.import("chrome://mailmerge/content/syntax.jsm");
+Components.utils.import("chrome://mailmerge/content/modules/Syntax.jsm");
 
 window.addEventListener(
   "load",
