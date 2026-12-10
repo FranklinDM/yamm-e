@@ -2,14 +2,14 @@
 <?xml-stylesheet href="chrome://global/skin/global.css" type="text/css"?>
 
 <dialog
-	id="mailmerge-dialog"
+	id="mailmerge"
 	xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
 	title="Mail Merge"
 	buttons="accept,cancel,help"
-	ondialogaccept="mailmergeDialog.accept()"
+	ondialogaccept="mailmerge.accept()"
 	ondialogcancel=""
-	ondialoghelp="mailmergeDialog.help()"
-	onload="mailmergeDialog.init()">
+	ondialoghelp="mailmerge.help()"
+	onload="mailmerge.init()">
 	
 	<script type="application/x-javascript" src="chrome://mailmerge/content/dialog.js" />
 	
@@ -25,7 +25,7 @@
 			<rows>
 				<row>
 					<label control="mailmerge-source" value="Source:" />
-					<menulist id="mailmerge-source" oncommand="mailmergeDialog.source()" />
+					<menulist id="mailmerge-source" oncommand="mailmerge.source()" />
 				</row>
 				<row>
 					<label control="mailmerge-delivermode" value="Deliver Mode:" />
@@ -56,7 +56,7 @@
 			<rows>
 				<row>
 					<label control="mailmerge-file" value="File:" />
-					<hbox><textbox id="mailmerge-file" style="width: 150px;" /><button label="Browse" oncommand="mailmergeDialog.browse()" flex="1" /></hbox>
+					<hbox><textbox id="mailmerge-file" flex="1" /><button label="Browse" oncommand="mailmerge.browse()" /></hbox>
 				</row>
 				<row>
 					<label control="mailmerge-characterset" value="Character Set:" />
@@ -106,9 +106,11 @@
 		
 		<caption label="Options" />
 		
-		<checkbox
-			id="mailmerge-debug"
-			label="Debug" />
+		<hbox>
+			<checkbox
+				id="mailmerge-debug"
+				label="Debug" />
+		</hbox>
 		
 	</groupbox>
 	

@@ -2,14 +2,14 @@
 <?xml-stylesheet href="chrome://global/skin/global.css" type="text/css"?>
 
 <dialog
-	id="mailmerge-compose"
+	id="mailmerge"
 	xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
 	title="Mail Merge"
 	buttons=","
 	ondialogaccept=""
 	ondialogcancel=""
 	ondialoghelp=""
-	onload="mailmergeCompose.init()">
+	onload="mailmerge.init()">
 	
 	<script type="application/x-javascript" src="chrome://mailmerge/content/compose.js" />
 	

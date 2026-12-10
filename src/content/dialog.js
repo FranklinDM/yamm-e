@@ -1,8 +1,11 @@
-var mailmergeDialog = {
+"use strict";
+Components.utils.import("resource://gre/modules/Services.jsm");
+
+var mailmerge = {
 	
 	init: function() {
 		
-		var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefService).getBranch("extensions.mailmerge.");
+		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
 		
 		document.getElementById("mailmerge-source").appendItem("Address Book", "AddressBook");
 		document.getElementById("mailmerge-source").appendItem("CSV", "CSV");
@@ -46,13 +49,13 @@ var mailmergeDialog = {
 		document.getElementById("mailmerge-pause").value = prefs.getCharPref("pause");
 		document.getElementById("mailmerge-debug").checked = prefs.getBoolPref("debug");
 		
-		mailmergeDialog.source();
+		mailmerge.source();
 		
 	},
 	
 	accept: function() {
 		
-		var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefService).getBranch("extensions.mailmerge.");
+		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
 		
 		prefs.setCharPref("source", document.getElementById("mailmerge-source").value);
 		prefs.setCharPref("delivermode", document.getElementById("mailmerge-delivermode").value);
