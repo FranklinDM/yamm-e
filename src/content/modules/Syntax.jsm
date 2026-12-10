@@ -894,13 +894,39 @@ var mailmergeSyntax = (function () {
     return out;
   }
 
+  /*
+    The message editor cannot hold text between table rows. Block tags placed
+    alone in a wrapper row before and after the rows to repeat are unwrapped,
+    dropping the wrapper rows.
+  */
+  function unwrapTableRows(text) {
+    var gap = "(?:<br\\s*\\/?>|\\s)*";
+    var open =
+      "<tr[^>]*>\\s*<t[dh][^>]*>" +
+      gap +
+      "((?:\\{#[^{}]*\\}" +
+      gap +
+      ")+)</t[dh]>\\s*</tr>";
+    var close =
+      "<tr[^>]*>\\s*<t[dh][^>]*>" +
+      gap +
+      "((?:\\{\\/[^{}]*\\}" +
+      gap +
+      ")+)</t[dh]>\\s*</tr>";
+    var pattern = new RegExp(open + "([\\s\\S]*?)" + close, "gi");
+
+    return text.replace(pattern, function (match, opening, body, closing) {
+      return opening + body + closing;
+    });
+  }
+
   function render(text, scope, helpers) {
     if (typeof text !== "string" || text.indexOf("{") === -1) {
       return text;
     }
 
     return renderNodes(
-      parseTemplate(text),
+      parseTemplate(unwrapTableRows(text)),
       scope || Object.create(null),
       helpers || null,
     );
