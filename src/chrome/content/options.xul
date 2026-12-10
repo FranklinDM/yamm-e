@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<?xml-stylesheet href="chrome://global/skin/global.css" type="text/css"?>
+
+<dialog
+	id="mailmerge-options"
+	xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+	title="Mail Merge"
+	buttons="accept,cancel"
+	ondialogaccept="mailmergeOptions.accept()"
+	ondialogcancel=""
+	onload="mailmergeOptions.init()">
+	
+	<script type="application/x-javascript" src="chrome://mailmerge/content/options.js" />
+	
+	<groupbox>
+		<caption label="Mail" />
+		
+		<grid>
+			<columns>
+				<column />
+				<column />
+			</columns>
+			<rows>
+				<row>
+					<label control="mailmerge-format" value="Format:" />
+					<menulist id="mailmerge-format" />
+				</row>
+			</rows>
+		</grid>
+	</groupbox>
+	
+	<groupbox>
+		<caption label="File" />
+		
+		<grid>
+			<columns>
+				<column />
+				<column />
+			</columns>
+			<rows>
+				<row>
+					<label control="mailmerge-characterset" value="Character Set:" />
+					<menulist id="mailmerge-characterset" editable="true" />
+				</row>
+				<row>
+					<label control="mailmerge-fielddelimiter" value="Field Delimiter:" />
+					<menulist id="mailmerge-fielddelimiter" />
+				</row>
+				<row>
+					<label control="mailmerge-textdelimiter" value="Text Delimiter:" />
+					<menulist id="mailmerge-textdelimiter" />
+				</row>
+			</rows>
+		</grid>
+	</groupbox>
+	
+	<groupbox>
+		<caption label="Options" />
+		
+		<checkbox
+			id="mailmerge-enable"
+			label="Enable" />
+		<checkbox
+			id="mailmerge-debug"
+			label="Debug" />
+	</groupbox>
+</dialog>
