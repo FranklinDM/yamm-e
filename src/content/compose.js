@@ -197,20 +197,22 @@ var mailmerge = {
 				
 				var card;
 				
-				var objPattern = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
+				var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
 				var arrMatches = objPattern.exec(to[i]);
 				arrMatches = (arrMatches[2] || arrMatches[3]);
 				
 				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
 				while(addressbooks.hasMoreElements()) {
 					
-					var addressbook = addressbooks.getNext();
-					if(addressbook instanceof Components.interfaces.nsIAbDirectory && !addressbook.isRemote) {
+					try {
 						
-						card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches, null);
+						var addressbook = addressbooks.getNext();
+						addressbook.QueryInterface(Components.interfaces.nsIAbDirectory);
+						
+						card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches, false);
 						if(card) { break; }
 						
-					}
+					} catch(e) {}
 					
 				}
 				
@@ -471,6 +473,24 @@ var mailmerge = {
 		compFields.returnReceipt = gMsgCompose.compFields.returnReceipt;
 		compFields.securityInfo = gMsgCompose.compFields.securityInfo;
 		/* compFields end */
+		
+		/* otherRandomHeaders start */
+		try {
+			
+			/* Thunderbird */
+			var headers = Services.prefs.getCharPref("mail.compose.other.header").split(",");
+			for(var i = 0; i < headers.length; i++) {
+				
+				var header = headers[i];
+				
+				if(gMsgCompose.compFields.hasHeader(header)) {
+					compFields.setHeader(header, gMsgCompose.compFields.getHeader(header));
+				}
+				
+			}
+			
+		} catch(e) {}
+		/* otherRandomHeaders end */
 		
 		/* sendlater start */
 		if(mailmerge.prefs.delivermode == "SaveAsDraft" && window.opener.Sendlater3Util && at) {

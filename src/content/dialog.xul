@@ -19,7 +19,7 @@
 		<stringbundle id="mailmerge-stringbundle" src="chrome://mailmerge/locale/mailmerge.properties" />
 	</stringbundleset>
 	
-	<groupbox id="mailmerge-mail">
+	<groupbox id="mailmerge-message">
 		
 		<caption label="&mailmerge.dialog.message;" />
 		

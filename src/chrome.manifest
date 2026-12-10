@@ -8,4 +8,5 @@ locale mailmerge en-US locale/en-US/
 locale mailmerge es-ES locale/es-ES/
 locale mailmerge fr-FR locale/fr-FR/
 locale mailmerge it-IT locale/it-IT/
+locale mailmerge pl-PL locale/pl-PL/
 locale mailmerge pt-PT locale/pt-PT/
