@@ -1,4 +1,3 @@
-pref("extensions.mailmerge.debug", false);
 pref("extensions.mailmerge.action", 'massmail');
 pref("extensions.mailmerge.delivermode", 'Later');
 pref("extensions.mailmerge.format", 'HTML');
@@ -8,3 +7,4 @@ pref("extensions.mailmerge.fielddelimiter", ',');
 pref("extensions.mailmerge.textdelimiter", '"');
 pref("extensions.mailmerge.start", '');
 pref("extensions.mailmerge.stop", '');
+pref("extensions.mailmerge.debug", false);
