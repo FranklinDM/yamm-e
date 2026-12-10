@@ -498,23 +498,21 @@ var mailmerge = {
 				
 				try {
 					
-					/* Thunderbird 31 */
-					compFields.otherRandomHeaders += "X-Send-Later-At: " + window.opener.Sendlater3Util.FormatDateTime(sendlater3DateParse(at), true) + "\r\n";
-					compFields.otherRandomHeaders += "X-Send-Later-Uuid: " + window.opener.Sendlater3Util.getInstanceUuid() + "\r\n";
-					compFields.otherRandomHeaders += "X-Send-Later-Recur: " + recur + every + "\r\n";
-					
-				} catch(e) {
-				}
-				
-				try {
-					
-					/* Thunderbird 38 */
+					/* Thunderbird */
 					compFields.setHeader("X-Send-Later-At", window.opener.Sendlater3Util.FormatDateTime(sendlater3DateParse(at), true));
 					compFields.setHeader("X-Send-Later-Uuid", window.opener.Sendlater3Util.getInstanceUuid());
 					compFields.setHeader("X-Send-Later-Recur", recur + every);
 					
-				} catch(e) {
-				}
+				} catch(e) {}
+				
+				try {
+					
+					/* SeaMonkey */
+					compFields.otherRandomHeaders += "X-Send-Later-At: " + window.opener.Sendlater3Util.FormatDateTime(sendlater3DateParse(at), true) + "\r\n";
+					compFields.otherRandomHeaders += "X-Send-Later-Uuid: " + window.opener.Sendlater3Util.getInstanceUuid() + "\r\n";
+					compFields.otherRandomHeaders += "X-Send-Later-Recur: " + recur + every + "\r\n";
+					
+				} catch(e) {}
 				
 			} catch(e) {
 				

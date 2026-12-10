@@ -8,81 +8,99 @@ var mailmerge = {
 		event.stopPropagation();
 		
 		/* addressinvalid start */
-		Recipients2CompFields();
-		if(gMsgCompose.compFields.to == "") {
+		try {
 			
-			try {
+			Recipients2CompFields(gMsgCompose.compFields);
+			if(gMsgCompose.compFields.to == "") {
 				
-				/* Thunderbird 31 */
-				Services.prompt.alert(window, getComposeBundle().getString("addressInvalidTitle"), getComposeBundle().getString("12511"));
-				return;
+				try {
+					
+					/* Thunderbird */
+					var bundle = document.getElementById("bundle_composeMsgs");
+					Services.prompt.alert(window, bundle.getString("addressInvalidTitle"), bundle.getString("noRecipients"));
+					return;
+					
+				} catch(e) {}
 				
-			} catch(e) {
+				try {
+					
+					/* SeaMonkey */
+					var bundle = document.getElementById("bundle_composeMsgs");
+					Services.prompt.alert(window, "Mail Merge: Error", bundle.getString("12511"));
+					return;
+					
+				} catch(e) {}
+				
 			}
 			
-			try {
-				
-				/* Thunderbird 38 */
-				Services.prompt.alert(window, getComposeBundle().getString("addressInvalidTitle"), getComposeBundle().getString("noRecipients"));
-				return;
-				
-			} catch(e) {
-			}
-			
-		}
+		} catch(e) {}
 		/* addressinvalid end */
 		
 		/* subjectempty start */
-		var subject = GetMsgSubjectElement().value;
-		if(subject == "") {
+		try {
 			
-			var flags = (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_0) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_1);
-			
-			if(Services.prompt.confirmEx(
-				window,
-				getComposeBundle().getString("subjectEmptyTitle"),
-				getComposeBundle().getString("subjectEmptyMessage"),
-				flags,
-				getComposeBundle().getString("sendWithEmptySubjectButton"),
-				getComposeBundle().getString("cancelSendingButton"),
-				null, null, {value:0}) == 1)
-			{
-				return;
+			var subject = GetMsgSubjectElement().value;
+			if(subject == "") {
+				
+				var bundle = document.getElementById("bundle_composeMsgs");
+				var flags = (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_0) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_1);
+				
+				if(Services.prompt.confirmEx(
+					window,
+					bundle.getString("subjectEmptyTitle"),
+					bundle.getString("subjectEmptyMessage"),
+					flags,
+					bundle.getString("sendWithEmptySubjectButton"),
+					bundle.getString("cancelSendingButton"),
+					null, null, {value:0}) == 1)
+				{
+					return;
+				}
+				
 			}
 			
-		}
+		} catch(e) {}
 		/* subjectempty end */
 		
 		/* attachmentreminder start */
-		if(gManualAttachmentReminder || (getPref("mail.compose.attachment_reminder_aggressive") && document.getElementById("attachmentNotificationBox").getNotificationWithValue("attachmentReminder"))) {
+		try {
 			
-			var flags = (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_0) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_1);
-			
-			if(Services.prompt.confirmEx(
-				window,
-				getComposeBundle().getString("attachmentReminderTitle"),
-				getComposeBundle().getString("attachmentReminderMsg"),
-				flags,
-				getComposeBundle().getString("attachmentReminderFalseAlarm"),
-				getComposeBundle().getString("attachmentReminderYesIForgot"),
-				null, null, {value:0}) == 1)
-			{
-				return;
+			if(gManualAttachmentReminder || (getPref("mail.compose.attachment_reminder_aggressive") && document.getElementById("attachmentNotificationBox").getNotificationWithValue("attachmentReminder"))) {
+				
+				var bundle = document.getElementById("bundle_composeMsgs");
+				var flags = (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_0) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_1);
+				
+				if(Services.prompt.confirmEx(
+					window,
+					bundle.getString("attachmentReminderTitle"),
+					bundle.getString("attachmentReminderMsg"),
+					flags,
+					bundle.getString("attachmentReminderFalseAlarm"),
+					bundle.getString("attachmentReminderYesIForgot"),
+					null, null, {value:0}) == 1)
+				{
+					return;
+				}
+				
 			}
 			
-		}
+		} catch(e) {}
 		/* attachmentreminder end */
 		
 		/* spellcheck start */
-		if(getPref("mail.SpellCheckBeforeSend")) {
+		try {
 			
-			SetMsgBodyFrameFocus();
+			if(getPref("mail.SpellCheckBeforeSend")) {
+				
+				SetMsgBodyFrameFocus();
+				
+				window.cancelSendMessage = false;
+				window.openDialog("chrome://editor/content/EdSpellCheck.xul", "_blank", "dialog,close,titlebar,modal,resizable", true, true, false);
+				if(window.cancelSendMessage) { return; }
+				
+			}
 			
-			window.cancelSendMessage = false;
-			window.openDialog("chrome://editor/content/EdSpellCheck.xul", "_blank", "dialog,close,titlebar,modal,resizable", true, true, false);
-			if(window.cancelSendMessage) { return; }
-			
-		}
+		} catch(e) {}
 		/* spellcheck end */
 		
 		/* dialog start */
@@ -116,15 +134,19 @@ var mailmerge = {
 	
 	compose: function() {
 		
-		/* Thunderbird */
-		if(Services.appinfo.ID == "{3550f703-e582-4d05-9a08-453d09bdfdc6}") {
+		try {
+			
+			/* Thunderbird */
 			if(gSendOperationInProgress || gSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
-		}
+			
+		} catch(e) {}
 		
-		/* SeaMonkey */
-		if(Services.appinfo.ID == "{92650c4d-4b8e-4d2a-b7eb-24ecf4f6b63a}") {
+		try {
+			
+			/* SeaMonkey */
 			if(gSendOrSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
-		}
+			
+		} catch(e) {}
 		
 		window.openDialog("chrome://mailmerge/content/compose.xul", "_blank", "chrome,dialog,modal,centerscreen", null);
 		window.close();
