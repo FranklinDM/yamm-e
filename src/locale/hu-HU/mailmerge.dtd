@@ -16,10 +16,10 @@
 <!ENTITY mailmerge.dialog.message.attachments "Mellékletek:">
 
 <!ENTITY mailmerge.dialog.cardbook "Cardbook">
-<!ENTITY mailmerge.dialog.cardbook.cardbook "Címjegyzék">
+<!ENTITY mailmerge.dialog.cardbook.cardbook "Címjegyzék:">
 
 <!ENTITY mailmerge.dialog.addressbook "Címjegyzék">
-<!ENTITY mailmerge.dialog.addressbook.addressbook "Címjegyzék">
+<!ENTITY mailmerge.dialog.addressbook.addressbook "Címjegyzék:">
 
 <!ENTITY mailmerge.dialog.csv "CSV">
 <!ENTITY mailmerge.dialog.csv.file "Fájl:">

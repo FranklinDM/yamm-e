@@ -16,10 +16,10 @@
 <!ENTITY mailmerge.dialog.message.attachments "Anexos:">
 
 <!ENTITY mailmerge.dialog.cardbook "Cardbook">
-<!ENTITY mailmerge.dialog.cardbook.cardbook "Livro de Endereços">
+<!ENTITY mailmerge.dialog.cardbook.cardbook "Livro de Endereços:">
 
 <!ENTITY mailmerge.dialog.addressbook "Livro de Endereços">
-<!ENTITY mailmerge.dialog.addressbook.addressbook "Livro de Endereços">
+<!ENTITY mailmerge.dialog.addressbook.addressbook "Livro de Endereços:">
 
 <!ENTITY mailmerge.dialog.csv "CSV">
 <!ENTITY mailmerge.dialog.csv.file "Ficheiro:">

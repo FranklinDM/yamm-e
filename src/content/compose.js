@@ -200,7 +200,7 @@ var mailmerge = {
 		/* array start */
 		for(var i = 0; i < to.length; i++) {
 			
-			if(to[i] == "" || to[i].indexOf("@") == -1) { continue; }
+			if(to[i].indexOf("@") == -1) { continue; }
 			
 			var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
 			var arrMatches = objPattern.exec(to[i]);
@@ -256,7 +256,7 @@ var mailmerge = {
 		/* array start */
 		for(var i = 0; i < to.length; i++) {
 			
-			if(to[i] == "" || to[i].indexOf("@") == -1) { continue; }
+			if(to[i].indexOf("@") == -1) { continue; }
 			
 			var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
 			var arrMatches = objPattern.exec(to[i]);
@@ -308,6 +308,13 @@ var mailmerge = {
 		/* file start */
 		try {
 			
+			/* compatibility start */
+			mailmerge.prefs.file = mailmerge.prefs.file.replace(new RegExp('"', 'g'), '');
+			mailmerge.prefs.file = mailmerge.prefs.file.replace(new RegExp('\\s+$', 'g'), '');
+			mailmerge.prefs.file = mailmerge.prefs.file.replace(new RegExp('^\\s+', 'g'), '');
+			mailmerge.prefs.file = mailmerge.prefs.file.replace(new RegExp('^file\:\/\/', 'g'), '');
+			/* compatibility end */
+			
 			var localFile = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsIFile);
 			localFile.initWithPath(mailmerge.prefs.file);
 			
@@ -354,7 +361,7 @@ var mailmerge = {
 			to = mailmerge.substitute(to, object);
 			/* to end */
 			
-			if(to == "" || to.indexOf("@") == -1) { continue; }
+			if(to.indexOf("@") == -1) { continue; }
 			
 			mailmerge.to.push(to);
 			mailmerge.object.push(object);
@@ -382,7 +389,9 @@ var mailmerge = {
 			/(^|:|\r\n|\r|\n)(?:[']([^']*(?:[']['][^']*)*)[']|([^:'\r\n]*))/g
 		*/
 		
-		if(!string) { return [[]]; }
+		/* compatibility start */
+		string = "{|}" + string;
+		/* compatibility end */
 		
 		var objPattern = new RegExp("(^|" + fielddelimiter + "|\r\n|\r|\n)(?:[" + textdelimiter + "]([^" + textdelimiter + "]*(?:[" + textdelimiter + "][" + textdelimiter + "][^" + textdelimiter + "]*)*)[" + textdelimiter + "]|([^" + fielddelimiter + textdelimiter + "\r\n]*))", "g");
 		
@@ -406,6 +415,16 @@ var mailmerge = {
 			arrData[arrData.length - 1].push(strMatchedValue);
 			
 		}
+		
+		/* compatibility start */
+		for(var row = 0; row < arrData[0].length; row++) {
+			
+			arrData[0][row] = arrData[0][row].replace(new RegExp('{', 'g'), '');
+			arrData[0][row] = arrData[0][row].replace(new RegExp('|', 'g'), '');
+			arrData[0][row] = arrData[0][row].replace(new RegExp('}', 'g'), '');
+			
+		}
+		/* compatibility end */
 		
 		return arrData;
 		
@@ -524,7 +543,10 @@ var mailmerge = {
 		/* pause start */
 		var pause = mailmerge.prefs.pause;
 		pause = mailmerge.substitute(pause, object);
-		pause = (pause == "") ? 50 : parseInt(pause * 1000);
+		pause = pause.split("-").sort();
+		pause[0] = (parseInt(pause[0]) || "");
+		pause[1] = (parseInt(pause[1]) || "");
+		pause = (pause[0] == "") ? 50 : Math.floor(Math.random() * ((pause[1] || pause[0]) - pause[0] + 1) + pause[0]) * 1000;
 		/* pause end */
 		
 		window.setTimeout(function() { mailmerge.send(from, to, cc, bcc, reply, subject, body, attachments, at); }, pause);
@@ -663,34 +685,32 @@ var mailmerge = {
 		/* attachments end */
 		
 		/* attachments start */
-		var attachments = attachments.split(",");
-		for(var i = 0; i < attachments.length; i++) {
+		var objPattern = new RegExp('("[^"]+"|[^",]+)', 'g');
+		var arrMatches = [];
+		while(arrMatches = objPattern.exec(attachments)) {
 			
 			try {
 				
+				var file = arrMatches[0];
+				
 				/* compatibility start */
-				attachments[i] = attachments[i].replace(new RegExp('^\\s*', 'g'), '');
-				attachments[i] = attachments[i].replace(new RegExp('^file\:\/\/', 'g'), '');
+				file = file.replace(new RegExp('"', 'g'), '');
+				file = file.replace(new RegExp('\\s+$', 'g'), '');
+				file = file.replace(new RegExp('^\\s+', 'g'), '');
+				file = file.replace(new RegExp('^file\:\/\/', 'g'), '');
 				/* compatibility end */
 				
-				if(attachments[i] == "") { continue; }
-				
 				var localFile = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsIFile);
-				localFile.initWithPath(attachments[i]);
+				localFile.initWithPath(file);
 				
 				if(!localFile.exists() || !localFile.isFile()) { continue; }
 				
 				var attachment = Components.classes["@mozilla.org/messengercompose/attachment;1"].createInstance(Components.interfaces.nsIMsgAttachment);
-				attachment.url = "file://" + attachments[i];
+				attachment.url = "file://" + file;
 				
 				compFields.addAttachment(attachment);
 				
-			} catch(e) {
-				
-				window.setTimeout(function() { mailmerge.error(e); }, 1000);
-				return;
-				
-			}
+			} catch(e) {}
 			
 		}
 		/* attachments end */

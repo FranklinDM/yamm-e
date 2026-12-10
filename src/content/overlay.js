@@ -1,9 +1,26 @@
 "use strict";
 Components.utils.import("resource://gre/modules/Services.jsm");
 
+window.addEventListener("load", function(event) { mailmerge.load(event); }, true);
+window.addEventListener("unload", function(event) { mailmerge.unload(event); }, true);
+
 window.addEventListener("compose-send-message", function(event) { mailmerge.check(event); }, true);
 
 var mailmerge = {
+	
+	load: function(event) {
+		
+		window.isValidAddress = function(aAddress) {
+			
+			return (aAddress.includes("@") || (aAddress.includes("{{") && aAddress.includes("}}")));
+			
+		}
+		
+	},
+	
+	unload: function(event) {
+		
+	},
 	
 	init: function(event) {
 		

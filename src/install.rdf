@@ -5,7 +5,7 @@
 	
 	<em:id>mailmerge@example.net</em:id>
 	<em:name>Mail Merge</em:name>
-	<em:version>4.6.1</em:version>
+	<em:version>4.7.0</em:version>
 	<em:description>Mass Mail and Personal Mail</em:description>
 	<em:creator>Alexander Bergmann</em:creator>
 	<em:type>2</em:type>
@@ -17,7 +17,7 @@
 		<!-- Thunderbird -->
 		<em:id>{3550f703-e582-4d05-9a08-453d09bdfdc6}</em:id>
 		<em:minVersion>31.0</em:minVersion>
-		<em:maxVersion>45.*</em:maxVersion>
+		<em:maxVersion>52.*</em:maxVersion>
 	</Description>
 	</em:targetApplication>
 	
@@ -26,7 +26,7 @@
 		<!-- SeaMonkey -->
 		<em:id>{92650c4d-4b8e-4d2a-b7eb-24ecf4f6b63a}</em:id>
 		<em:minVersion>2.28</em:minVersion>
-		<em:maxVersion>2.42.*</em:maxVersion>
+		<em:maxVersion>2.49.*</em:maxVersion>
 	</Description>
 	</em:targetApplication>
 	
