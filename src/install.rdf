@@ -4,7 +4,7 @@
 <Description about="urn:mozilla:install-manifest">
 	<em:id>mailmerge@example.net</em:id>
 	<em:name>Mail Merge</em:name>
-	<em:version>1.4.0</em:version>
+	<em:version>1.5.0</em:version>
 	<em:description>Mass Mail and Personal Mail</em:description>
 	<em:creator>Alexander Bergmann</em:creator>
 	

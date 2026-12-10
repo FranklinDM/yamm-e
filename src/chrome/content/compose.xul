@@ -18,5 +18,7 @@
 			label="Personal Mail"
 			oncommand="mailmergeCompose.personalMail()"
 			insertbefore="menu-item-send-now" />
+		<menuseparator
+			insertbefore="menu-item-send-now" />
 	</menupopup>
 </overlay>

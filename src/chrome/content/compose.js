@@ -15,12 +15,17 @@ var mailmergeCompose = {
 		
 		/* editor start */
 		var editor = GetCurrentEditor().rootElement.innerHTML;
-		editor = editor.replace(new RegExp("\n", "g"), " ");
+		editor = editor.replace(new RegExp('\n', 'g'), ' ');
 		mailmergeCompose.dump("Mail Merge: Editor" + "\n" + editor);
 		/* editor end */
 		
+		/* to start */
+		var to = gMsgCompose.compFields.to;
+		to = to.replace(new RegExp('"', 'g'), '');
+		/* to end */
+		
 		/* compose start */
-		var to = gMsgCompose.compFields.to.split(",");
+		var to = to.split(",");
 		for(var i = 0; i < to.length; i++) {
 			
 			if(to[i] == "") { continue; }
@@ -203,29 +208,39 @@ var mailmergeCompose = {
 		/* dialog end */
 		
 		/* file start */
-		var file = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsILocalFile);
-		file.initWithPath(params.filename);
-		
-		var inputStream = Components.classes["@mozilla.org/network/file-input-stream;1"].createInstance(Components.interfaces.nsIFileInputStream);
-		inputStream.init(file, -1, 0, 0);
-		
-		var converterStream = Components.classes["@mozilla.org/intl/converter-input-stream;1"].createInstance(Components.interfaces.nsIConverterInputStream);
-		converterStream.init(inputStream, params.characterset, 0, 0);
-		
-		var data = "", string = {};
-		while(converterStream.readString(1024, string) != 0) {
-			data += string.value;
+		try {
+			
+			var file = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsILocalFile);
+			file.initWithPath(params.filename);
+			
+			var inputStream = Components.classes["@mozilla.org/network/file-input-stream;1"].createInstance(Components.interfaces.nsIFileInputStream);
+			inputStream.init(file, -1, 0, 0);
+			
+			var converterStream = Components.classes["@mozilla.org/intl/converter-input-stream;1"].createInstance(Components.interfaces.nsIConverterInputStream);
+			converterStream.init(inputStream, params.characterset, 0, 0);
+			
+			var data = "", string = {};
+			while(converterStream.readString(1024, string) != 0) {
+				data += string.value;
+			}
+			
+			mailmergeCompose.dump("Mail Merge: File" + "\n" + data);
+			
+			converterStream.close();
+			inputStream.close();
+			
+		} catch(e) {
+			
+			mailmergeCompose.dump("Mail Merge: File" + "\n" + e);
+			alert(e);
+			return;
+			
 		}
-		
-		mailmergeCompose.dump("Mail Merge: File" + "\n" + data);
-		
-		converterStream.close();
-		inputStream.close();
 		/* file end */
 		
 		/* editor start */
 		var editor = GetCurrentEditor().rootElement.innerHTML;
-		editor = editor.replace(new RegExp("\n", "g"), " ");
+		editor = editor.replace(new RegExp('\n', 'g'), ' ');
 		mailmergeCompose.dump("Mail Merge: Editor" + "\n" + editor);
 		/* editor end */
 		
@@ -242,6 +257,7 @@ var mailmergeCompose = {
 			
 			/* to start */
 			var to = gMsgCompose.compFields.to;
+			to = to.replace(new RegExp('"', 'g'), '');
 			/* to end */
 			
 			/* replace to start */
@@ -274,6 +290,7 @@ var mailmergeCompose = {
 			
 			/* cc start */
 			var cc = gMsgCompose.compFields.cc;
+			cc = cc.replace(new RegExp('"', 'g'), '');
 			/* cc end */
 			
 			/* replace cc start */
@@ -306,6 +323,7 @@ var mailmergeCompose = {
 			
 			/* bcc start */
 			var bcc = gMsgCompose.compFields.bcc;
+			bcc = bcc.replace(new RegExp('"', 'g'), '');
 			/* bcc end */
 			
 			/* replace bcc start */
