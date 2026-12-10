@@ -117,10 +117,12 @@ var mailmerge = {
 		for(var j = 0; j < accounts.length; j++) {
 			
 			var account = accounts[j];
-			if(!account[6]) { continue; }
-			
-			document.getElementById("mailmerge-cardbook-cardbook").appendItem(account[0], account[4]);
-			document.getElementById("mailmerge-cardbook-cardbook").selectedIndex = 0;
+			if(account[1] && account[5] && account[6] != "SEARCH") {
+				
+				document.getElementById("mailmerge-cardbook-cardbook").appendItem(account[0], account[4]);
+				document.getElementById("mailmerge-cardbook-cardbook").selectedIndex = 0;
+				
+			}
 			
 		}
 		

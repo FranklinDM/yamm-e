@@ -217,12 +217,14 @@ var mailmerge = {
 				for(var j = 0; j < accounts.length; j++) {
 					
 					var account = accounts[j];
-					if(!account[6]) { continue; }
-					
-					if(mailmerge.prefs.cardbook && mailmerge.prefs.cardbook != account[4]) { continue; }
-					
-					card = cardbookRepository.cardbookDisplayCards[account[4]].filter(function(element) { for(var i = 0; i < element.email.length; i++) { if(element.email[i][0][0].toLowerCase() == arrMatches.toLowerCase()) { return true; } } })[0];
-					if(card) { break; }
+					if(account[1] && account[5] && account[6] != "SEARCH") {
+						
+						if(mailmerge.prefs.cardbook && mailmerge.prefs.cardbook != account[4]) { continue; }
+						
+						card = cardbookRepository.cardbookDisplayCards[account[4]].filter(function(element) { for(var i = 0; i < element.email.length; i++) { if(element.email[i][0][0].toLowerCase() == arrMatches.toLowerCase()) { return true; } } })[0];
+						if(card) { break; }
+						
+					}
 					
 				}
 				
@@ -1208,6 +1210,12 @@ var mailmerge = {
 				var object = (card["adr"] || "");
 				object = object.filter(function(element) { return (string[1]) ? (element[1].some(function(element) { return (element.replace(/TYPE=/i,'').toUpperCase() == string[1].replace(/TYPE=/i,'').toUpperCase()); })) : true; });
 				return (object[string[2]]) ? object[string[2]][0][6] : "";
+				
+			case "others":
+				
+				var object = (card[string[0]] || "");
+				object = object.filter(function(element) { return (string[1]) ? (element.split(":")[0] == string[1]) : true; });
+				return (object[string[2]]) ? object[string[2]].split(":")[1] : "";
 				
 			default:
 				return (card[string[0]] || "");
