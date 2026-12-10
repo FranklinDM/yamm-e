@@ -2,7 +2,7 @@
 Components.utils.import("resource://gre/modules/Services.jsm");
 
 var gMsgCompose = window.opener.gMsgCompose;
-gMsgCompose.compFields.body = gMsgCompose.editor.outputToString("text/html", 4);
+gMsgCompose.compFields.body = window.opener.mailmerge.editor;
 gMsgCompose.expandMailingLists();
 
 var gProgressListener = {
