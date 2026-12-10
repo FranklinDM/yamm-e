@@ -193,12 +193,12 @@ var mailmergeCompose = {
 		if(gMsgCompose.compFields.to == "") { return; }
 		
 		/* dialog start */
-		var params = { filename: null, characterset: null, fielddelimiter: null, textdelimiter: null };
+		var params = { filename: null, characterset: null, fielddelimiter: null, textdelimiter: null, start: null, stop: null };
 		window.openDialog("chrome://mailmerge/content/file.xul", "_blank", "chrome,dialog,modal,centerscreen", params);
 		/* dialog end */
 		
-		if(!params.filename || !params.characterset || !params.fielddelimiter || !params.textdelimiter) { return; }
-		mailmergeCompose.dump("Mail Merge: Dialog" + "\n" + params.filename + "\n" + params.characterset + "\n" + params.fielddelimiter + "\n" + params.textdelimiter);
+		if(params.filename == null || params.characterset == null || params.fielddelimiter == null || params.textdelimiter == null || params.start == null || params.stop == null) { return; }
+		mailmergeCompose.dump("Mail Merge: Dialog" + "\n" + params.filename + "\n" + params.characterset + "\n" + params.fielddelimiter + "\n" + params.textdelimiter + "\n" + params.start + "\n" + params.stop);
 		
 		/* file start */
 		var file = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsILocalFile);
@@ -232,7 +232,11 @@ var mailmergeCompose = {
 		
 		/* message start */
 		var data = mailmergeCompose.csv(data, params.fielddelimiter, params.textdelimiter);
-		for(var row = 1; row < data.length; row++) {
+		
+		var start = (params.start == "") ? 1 : params.start;
+		var stop = (params.stop == "") ? data.length -1 : params.stop;
+		
+		for(var row = start; row <= stop; row++) {
 			
 			if(data[0].length != data[row].length) { continue; }
 			

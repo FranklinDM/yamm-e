@@ -37,6 +37,14 @@
 					<label control="mailmerge-textdelimiter" value="Text Delimiter:" />
 					<menulist id="mailmerge-textdelimiter" />
 				</row>
+				<row>
+					<label control="mailmerge-start" value="Start:" />
+					<textbox id="mailmerge-start" />
+				</row>
+				<row>
+					<label control="mailmerge-stop" value="Stop:" />
+					<textbox id="mailmerge-stop" />
+				</row>
 			</rows>
 		</grid>
 	</groupbox>

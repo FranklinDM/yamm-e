@@ -37,6 +37,8 @@ var mailmergeFile = {
 		window.arguments[0].characterset = document.getElementById("mailmerge-characterset").value;
 		window.arguments[0].fielddelimiter = document.getElementById("mailmerge-fielddelimiter").value;
 		window.arguments[0].textdelimiter = document.getElementById("mailmerge-textdelimiter").value;
+		window.arguments[0].start = document.getElementById("mailmerge-start").value;
+		window.arguments[0].stop = document.getElementById("mailmerge-stop").value;
 		
 	},
 	
