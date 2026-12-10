@@ -13,6 +13,7 @@ var mailmergeDialog = {
 		document.getElementById("mailmerge-delivermode").appendItem("Send Now", "Now");
 		document.getElementById("mailmerge-delivermode").selectedIndex = 0;
 		
+		document.getElementById("mailmerge-format").appendItem("Both", "Both");
 		document.getElementById("mailmerge-format").appendItem("HTML", "HTML");
 		document.getElementById("mailmerge-format").appendItem("Plain Text", "PlainText");
 		document.getElementById("mailmerge-format").selectedIndex = 0;
