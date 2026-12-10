@@ -1,0 +1,87 @@
+var mailmergeDialog = {
+	
+	init: function() {
+		
+		var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefService).getBranch("extensions.mailmerge.");
+		
+		document.getElementById("mailmerge-action").appendItem("Mass Mail", "massmail", "(addressbook)");
+		document.getElementById("mailmerge-action").appendItem("Personal Mail", "personalmail", "(csv)");
+		document.getElementById("mailmerge-action").selectedIndex = 0;
+		
+		document.getElementById("mailmerge-delivermode").appendItem("Save As Draft", "SaveAsDraft");
+		document.getElementById("mailmerge-delivermode").appendItem("Send Later", "Later");
+		document.getElementById("mailmerge-delivermode").appendItem("Send Now", "Now");
+		document.getElementById("mailmerge-delivermode").selectedIndex = 0;
+		
+		document.getElementById("mailmerge-format").appendItem("HTML", "HTML");
+		document.getElementById("mailmerge-format").appendItem("Plain Text", "PlainText");
+		document.getElementById("mailmerge-format").selectedIndex = 0;
+		
+		document.getElementById("mailmerge-characterset").appendItem("UTF-8", "UTF-8");
+		document.getElementById("mailmerge-characterset").appendItem("Windows-1252", "Windows-1252");
+		document.getElementById("mailmerge-characterset").selectedIndex = 0;
+		
+		document.getElementById("mailmerge-fielddelimiter").appendItem(",", ",");
+		document.getElementById("mailmerge-fielddelimiter").appendItem(";", ";");
+		document.getElementById("mailmerge-fielddelimiter").appendItem(":", ":");
+		document.getElementById("mailmerge-fielddelimiter").selectedIndex = 0;
+		
+		document.getElementById("mailmerge-textdelimiter").appendItem("\"", "\"");
+		document.getElementById("mailmerge-textdelimiter").appendItem("\'", "\'");
+		document.getElementById("mailmerge-textdelimiter").selectedIndex = 0;
+		
+		document.getElementById("mailmerge-action").value = prefs.getCharPref("action");
+		document.getElementById("mailmerge-format").value = prefs.getCharPref("format");
+		document.getElementById("mailmerge-delivermode").value = prefs.getCharPref("delivermode");
+		document.getElementById("mailmerge-filename").value = prefs.getCharPref("filename");
+		document.getElementById("mailmerge-characterset").value = prefs.getCharPref("characterset");
+		document.getElementById("mailmerge-fielddelimiter").value = prefs.getCharPref("fielddelimiter");
+		document.getElementById("mailmerge-textdelimiter").value = prefs.getCharPref("textdelimiter");
+		document.getElementById("mailmerge-start").value = prefs.getCharPref("start");
+		document.getElementById("mailmerge-stop").value = prefs.getCharPref("stop");
+		document.getElementById("mailmerge-debug").checked = prefs.getBoolPref("debug");
+		
+		mailmergeDialog.action();
+		
+	},
+	
+	accept: function() {
+		
+		var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefService).getBranch("extensions.mailmerge.");
+		
+		prefs.setCharPref("action", document.getElementById("mailmerge-action").value);
+		prefs.setCharPref("delivermode", document.getElementById("mailmerge-delivermode").value);
+		prefs.setCharPref("format", document.getElementById("mailmerge-format").value);
+		prefs.setCharPref("filename", document.getElementById("mailmerge-filename").value);
+		prefs.setCharPref("characterset", document.getElementById("mailmerge-characterset").value);
+		prefs.setCharPref("fielddelimiter", document.getElementById("mailmerge-fielddelimiter").value);
+		prefs.setCharPref("textdelimiter", document.getElementById("mailmerge-textdelimiter").value);
+		prefs.setCharPref("start", document.getElementById("mailmerge-start").value);
+		prefs.setCharPref("stop", document.getElementById("mailmerge-stop").value);
+		prefs.setBoolPref("debug", document.getElementById("mailmerge-debug").checked);
+		
+		window.arguments[0].accept = true;
+		
+	},
+	
+	action: function() {
+		
+		document.getElementById("mailmerge-file").hidden = (document.getElementById("mailmerge-action").value == "massmail");
+		window.sizeToContent();
+		
+	},
+	
+	browse: function() {
+		
+		var filePicker = Components.classes["@mozilla.org/filepicker;1"].createInstance(Components.interfaces.nsIFilePicker);
+		filePicker.init(window, "Mail Merge", Components.interfaces.nsIFilePicker.modeOpen);
+		filePicker.appendFilter("CSV", "*.csv");
+		filePicker.appendFilter("*", "*.*");
+		
+		if(filePicker.show() == Components.interfaces.nsIFilePicker.returnOK) {
+			document.getElementById("mailmerge-filename").value = filePicker.file.path;
+		}
+		
+	}
+	
+}

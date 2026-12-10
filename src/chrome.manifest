@@ -1,2 +1,2 @@
 content mailmerge chrome/content/
-overlay chrome://messenger/content/messengercompose/messengercompose.xul chrome://mailmerge/content/compose.xul
+overlay chrome://messenger/content/messengercompose/messengercompose.xul chrome://mailmerge/content/overlay.xul

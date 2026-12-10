@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<?xml-stylesheet href="chrome://global/skin/global.css" type="text/css"?>
+
+<overlay
+	id="mailmerge-overlay"
+	xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+	
+	<script type="application/x-javascript" src="chrome://mailmerge/content/overlay.js" />
+	
+	<menupopup id="menu_FilePopup">
+		<menuitem
+			id="mailmerge-menu"
+			label="Mail Merge"
+			oncommand="mailmergeOverlay.mailmerge()"
+			insertbefore="menu-item-send-now" />
+		<menuseparator
+			insertbefore="menu-item-send-now" />
+	</menupopup>
+</overlay>

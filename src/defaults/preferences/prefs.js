@@ -1,6 +1,10 @@
-pref("extensions.mailmerge.enable", true);
 pref("extensions.mailmerge.debug", false);
-pref("extensions.mailmerge.format", 'text/html');
+pref("extensions.mailmerge.action", 'massmail');
+pref("extensions.mailmerge.delivermode", 'Later');
+pref("extensions.mailmerge.format", 'HTML');
+pref("extensions.mailmerge.filename", '');
 pref("extensions.mailmerge.characterset", 'UTF-8');
 pref("extensions.mailmerge.fielddelimiter", ',');
 pref("extensions.mailmerge.textdelimiter", '"');
+pref("extensions.mailmerge.start", '');
+pref("extensions.mailmerge.stop", '');
