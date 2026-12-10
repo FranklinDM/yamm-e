@@ -184,7 +184,7 @@ var mailmerge = {
 		if(prefs.getBoolPref("recipientsreminder")) {
 			
 			var recipients = gMsgCompose.compFields.splitRecipients(gMsgCompose.compFields.to, false, {});
-			if(recipients.length > 1) {
+			if(recipients.length > prefs.getIntPref("recipients")) {
 				
 				var bundle = document.getElementById("mailmerge-stringbundle");
 				var flags = (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_0) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_1) + (Services.prompt.BUTTON_TITLE_IS_STRING * Services.prompt.BUTTON_POS_2);

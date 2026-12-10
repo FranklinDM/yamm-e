@@ -15,5 +15,6 @@ pref("extensions.mailmerge.recur", '');
 pref("extensions.mailmerge.every", '');
 pref("extensions.mailmerge.connections", 1);
 pref("extensions.mailmerge.debug", false);
+pref("extensions.mailmerge.recipients", 1);
 pref("extensions.mailmerge.recipientsreminder", true);
 pref("extensions.mailmerge.variablesreminder", true);

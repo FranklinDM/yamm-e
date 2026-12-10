@@ -214,44 +214,90 @@ var mailmerge = {
 		/* array start */
 		for(var i = 0; i < to.length; i++) {
 			
-			if(to[i].indexOf("@") == -1) { continue; }
-			
-			var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
-			var arrMatches = objPattern.exec(to[i]);
-			arrMatches = (arrMatches[2] || arrMatches[3]);
-			
-			/* cardbook start */
-			try {
+			if(to[i].includes("{{") && to[i].includes("}}")) {
 				
-				Components.utils.import("chrome://cardbook/content/cardbookRepository.js");
-				
-				var card;
-				var accounts = cardbookRepository.cardbookAccounts;
-				
-				for(var j = 0; j < accounts.length; j++) {
+				/* cardbook start */
+				try {
 					
-					var account = accounts[j];
-					if(account[1] && account[5] && account[6] != "SEARCH") {
+					Components.utils.import("chrome://cardbook/content/cardbookRepository.js");
+					
+					var accounts = cardbookRepository.cardbookAccounts;
+					for(var j = 0; j < accounts.length; j++) {
 						
-						if(mailmerge.prefs.cardbook && mailmerge.prefs.cardbook != account[4]) { continue; }
-						
-						card = cardbookRepository.cardbookDisplayCards[account[4]].filter(function(element) { for(var i = 0; i < element.email.length; i++) { if(element.email[i][0][0].toLowerCase() == arrMatches.toLowerCase()) { return true; } } })[0];
-						if(card) { break; }
+						var account = accounts[j];
+						if(account[1] && account[5] && account[6] != "SEARCH") {
+							
+							if(mailmerge.prefs.cardbook && mailmerge.prefs.cardbook != account[4]) { continue; }
+							
+							var cards = (cardbookRepository.cardbookDisplayCards[account[4]].cards || cardbookRepository.cardbookDisplayCards[account[4]]);
+							for(var k = 0; k < cards.length; k++) {
+								
+								var recipient = to[i];
+								recipient = recipient.replace(new RegExp(' <>', 'g'), '');
+								recipient = mailmerge.substitute(recipient, cards[k]);
+								
+								if(recipient.includes("@")) {
+									
+									mailmerge.to.push(recipient);
+									mailmerge.object.push(cards[k]);
+									
+								}
+								
+							}
+							
+						}
 						
 					}
 					
+				} catch(e) {
+					
+					window.setTimeout(function() { mailmerge.error(e); }, 1000);
+					return;
+					
 				}
-				
-			} catch(e) {
-				
-				window.setTimeout(function() { mailmerge.error(e); }, 1000);
-				return;
+				/* cardbook end */
 				
 			}
-			/* cardbook end */
 			
-			mailmerge.to.push(to[i]);
-			mailmerge.object.push(card);
+			if(to[i].includes("@")) {
+				
+				var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
+				var arrMatches = objPattern.exec(to[i]);
+				arrMatches = (arrMatches[2] || arrMatches[3]);
+				
+				/* cardbook start */
+				try {
+					
+					Components.utils.import("chrome://cardbook/content/cardbookRepository.js");
+					
+					var accounts = cardbookRepository.cardbookAccounts;
+					for(var j = 0; j < accounts.length; j++) {
+						
+						var account = accounts[j];
+						if(account[1] && account[5] && account[6] != "SEARCH") {
+							
+							if(mailmerge.prefs.cardbook && mailmerge.prefs.cardbook != account[4]) { continue; }
+							
+							var cards = (cardbookRepository.cardbookDisplayCards[account[4]].cards || cardbookRepository.cardbookDisplayCards[account[4]]);
+							var card = cards.filter(function(element) { for(var i = 0; i < element.email.length; i++) { if(element.email[i][0][0].toLowerCase() == arrMatches.toLowerCase()) { return true; } } })[0];
+							if(card) { break; }
+							
+						}
+						
+					}
+					
+				} catch(e) {
+					
+					window.setTimeout(function() { mailmerge.error(e); }, 1000);
+					return;
+					
+				}
+				/* cardbook end */
+				
+				mailmerge.to.push(to[i]);
+				mailmerge.object.push(card);
+				
+			}
 			
 		}
 		/* array end */
@@ -272,44 +318,94 @@ var mailmerge = {
 		/* array start */
 		for(var i = 0; i < to.length; i++) {
 			
-			if(to[i].indexOf("@") == -1) { continue; }
-			
-			var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
-			var arrMatches = objPattern.exec(to[i]);
-			arrMatches = (arrMatches[2] || arrMatches[3]);
-			
-			/* addressbook start */
-			try {
+			if(to[i].includes("{{") && to[i].includes("}}")) {
 				
-				var card;
-				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
-				
-				while(addressbooks.hasMoreElements()) {
+				/* addressbook start */
+				try {
 					
-					try {
+					var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+					while(addressbooks.hasMoreElements()) {
 						
-						var addressbook = addressbooks.getNext();
-						addressbook.QueryInterface(Components.interfaces.nsIAbDirectory);
+						try {
+							
+							var addressbook = addressbooks.getNext();
+							addressbook.QueryInterface(Components.interfaces.nsIAbDirectory);
+							
+							if(mailmerge.prefs.addressbook && mailmerge.prefs.addressbook != addressbook.uuid) { continue; }
+							
+							var cards = addressbook.childCards;
+							while(cards.hasMoreElements()) {
+								
+								var card = cards.getNext();
+								card.QueryInterface(Components.interfaces.nsIAbCard);
+								
+								if(card.isMailList) { continue; }
+								
+								var recipient = to[i];
+								recipient = recipient.replace(new RegExp(' <>', 'g'), '');
+								recipient = mailmerge.substitute(recipient, card);
+								
+								if(recipient.includes("@")) {
+									
+									mailmerge.to.push(recipient);
+									mailmerge.object.push(card);
+									
+								}
+								
+							}
+							
+						} catch(e) {}
 						
-						if(mailmerge.prefs.addressbook && mailmerge.prefs.addressbook != addressbook.uuid) { continue; }
-						
-						card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches, false);
-						if(card) { break; }
-						
-					} catch(e) {}
+					}
+					
+				} catch(e) {
+					
+					window.setTimeout(function() { mailmerge.error(e); }, 1000);
+					return;
 					
 				}
-				
-			} catch(e) {
-				
-				window.setTimeout(function() { mailmerge.error(e); }, 1000);
-				return;
+				/* addressbook end */
 				
 			}
-			/* addressbook end */
 			
-			mailmerge.to.push(to[i]);
-			mailmerge.object.push(card);
+			if(to[i].includes("@")) {
+				
+				var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
+				var arrMatches = objPattern.exec(to[i]);
+				arrMatches = (arrMatches[2] || arrMatches[3]);
+				
+				/* addressbook start */
+				try {
+					
+					var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+					while(addressbooks.hasMoreElements()) {
+						
+						try {
+							
+							var addressbook = addressbooks.getNext();
+							addressbook.QueryInterface(Components.interfaces.nsIAbDirectory);
+							
+							if(mailmerge.prefs.addressbook && mailmerge.prefs.addressbook != addressbook.uuid) { continue; }
+							
+							var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches, false);
+							if(card) { break; }
+							
+						} catch(e) {}
+						
+					}
+					
+				} catch(e) {
+					
+					window.setTimeout(function() { mailmerge.error(e); }, 1000);
+					return;
+					
+				}
+				/* addressbook end */
+				
+				mailmerge.to.push(to[i]);
+				mailmerge.object.push(card);
+				
+			}
 			
 		}
 		/* array end */
@@ -377,10 +473,12 @@ var mailmerge = {
 			to = mailmerge.substitute(to, object);
 			/* to end */
 			
-			if(to.indexOf("@") == -1) { continue; }
-			
-			mailmerge.to.push(to);
-			mailmerge.object.push(object);
+			if(to.includes("@")) {
+				
+				mailmerge.to.push(to);
+				mailmerge.object.push(object);
+				
+			}
 			
 		}
 		/* array end */
