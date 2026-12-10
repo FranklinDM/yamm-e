@@ -1,6 +1,7 @@
 pref("extensions.mailmerge.action", 'massmail');
 pref("extensions.mailmerge.delivermode", 'Later');
 pref("extensions.mailmerge.format", 'HTML');
+pref("extensions.mailmerge.attachments", '');
 pref("extensions.mailmerge.filename", '');
 pref("extensions.mailmerge.characterset", 'UTF-8');
 pref("extensions.mailmerge.fielddelimiter", ',');

@@ -33,6 +33,7 @@ var mailmergeDialog = {
 		document.getElementById("mailmerge-action").value = prefs.getCharPref("action");
 		document.getElementById("mailmerge-delivermode").value = prefs.getCharPref("delivermode");
 		document.getElementById("mailmerge-format").value = prefs.getCharPref("format");
+		document.getElementById("mailmerge-attachments").value = prefs.getCharPref("attachments");
 		document.getElementById("mailmerge-filename").value = prefs.getCharPref("filename");
 		document.getElementById("mailmerge-characterset").value = prefs.getCharPref("characterset");
 		document.getElementById("mailmerge-fielddelimiter").value = prefs.getCharPref("fielddelimiter");
@@ -52,6 +53,7 @@ var mailmergeDialog = {
 		prefs.setCharPref("action", document.getElementById("mailmerge-action").value);
 		prefs.setCharPref("delivermode", document.getElementById("mailmerge-delivermode").value);
 		prefs.setCharPref("format", document.getElementById("mailmerge-format").value);
+		prefs.setCharPref("attachments", document.getElementById("mailmerge-attachments").value);
 		prefs.setCharPref("filename", document.getElementById("mailmerge-filename").value);
 		prefs.setCharPref("characterset", document.getElementById("mailmerge-characterset").value);
 		prefs.setCharPref("fielddelimiter", document.getElementById("mailmerge-fielddelimiter").value);

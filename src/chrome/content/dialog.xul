@@ -33,6 +33,10 @@
 					<label control="mailmerge-format" value="Format:" />
 					<menulist id="mailmerge-format" />
 				</row>
+				<row>
+					<label control="mailmerge-attachments" value="Attachments:" />
+					<textbox id="mailmerge-attachments" />
+				</row>
 			</rows>
 		</grid>
 	</groupbox>

@@ -3,6 +3,7 @@ var mailmergeOverlay = {
 	action: null,
 	delivermode: null,
 	format: null,
+	attachments: null,
 	filename: null,
 	characterset: null,
 	fielddelimiter: null,
@@ -24,6 +25,7 @@ var mailmergeOverlay = {
 			dialog += "action: " + mailmergeOverlay.action + "\n";
 			dialog += "delivermode: " + mailmergeOverlay.delivermode + "\n";
 			dialog += "format: " + mailmergeOverlay.format + "\n";
+			dialog += "attachments: " + mailmergeOverlay.attachments + "\n";
 			dialog += "filename: " + mailmergeOverlay.filename + "\n";
 			dialog += "characterset: " + mailmergeOverlay.characterset + "\n";
 			dialog += "fielddelimiter: " + mailmergeOverlay.fielddelimiter + "\n";
@@ -248,6 +250,95 @@ var mailmergeOverlay = {
 			GetCurrentEditor().rootElement.innerHTML = tmp;
 			/* replace body end */
 			
+			/* attachments start */
+			var attachments = mailmergeOverlay.attachments;
+			/* attachments end */
+			
+			/* replace attachments start */
+			var tmp = attachments;
+			var arrData = [[]], arrMatches = [];
+			while(arrMatches = objPattern.exec(attachments)) {
+				
+				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+				while(addressbooks.hasMoreElements()) {
+					
+					var objPattern2 = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
+					var arrMatches2 = objPattern2.exec(to[i]);
+					
+					if(arrMatches2[2]) {
+						
+						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
+						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[2], false);
+						
+						if(!card) { continue; }
+						
+						if(arrMatches[1]) {
+							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[1], ""));
+							break;
+						}
+						
+						if(arrMatches[2] && arrMatches[3] == card.getProperty(arrMatches[2], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[4]);
+							break;
+						}
+						
+						if(arrMatches[2] && arrMatches[3] != card.getProperty(arrMatches[2], "")) {
+							tmp = tmp.replace(arrMatches[0], "");
+							break;
+						}
+						
+						if(arrMatches[5] && arrMatches[6] == card.getProperty(arrMatches[5], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[7]);
+							break;
+						}
+						
+						if(arrMatches[5] && arrMatches[6] != card.getProperty(arrMatches[5], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[8]);
+							break;
+						}
+						
+					}
+					
+					if(arrMatches2[3]) {
+						
+						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
+						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[3], false);
+						
+						if(!card) { continue; }
+						
+						if(arrMatches[1]) {
+							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[1], ""));
+							break;
+						}
+						
+						if(arrMatches[2] && arrMatches[3] == card.getProperty(arrMatches[2], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[4]);
+							break;
+						}
+						
+						if(arrMatches[2] && arrMatches[3] != card.getProperty(arrMatches[2], "")) {
+							tmp = tmp.replace(arrMatches[0], "");
+							break;
+						}
+						
+						if(arrMatches[5] && arrMatches[6] == card.getProperty(arrMatches[5], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[7]);
+							break;
+						}
+						
+						if(arrMatches[5] && arrMatches[6] != card.getProperty(arrMatches[5], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[8]);
+							break;
+						}
+						
+					}
+					
+				}
+				
+			}
+			attachments = tmp;
+			/* replace attachments end */
+			
 			/* body start */
 			var body;
 			if(mailmergeOverlay.format == "HTML") {
@@ -287,7 +378,7 @@ var mailmergeOverlay = {
 			mailmergeOverlay.dump("Mail Merge: Subject" + "\n" + subject);
 			mailmergeOverlay.dump("Mail Merge: Body" + "\n" + body);
 			
-			mailmergeOverlay.compose(to[i], "", "", subject, body, delivermode, format);
+			mailmergeOverlay.compose(to[i], "", "", subject, body, attachments, delivermode, format);
 			
 		}
 		/* compose end */
@@ -570,6 +661,50 @@ var mailmergeOverlay = {
 			GetCurrentEditor().rootElement.innerHTML = tmp;
 			/* replace body end */
 			
+			/* attachments start */
+			var attachments = mailmergeOverlay.attachments;
+			/* attachments end */
+			
+			/* replace attachments start */
+			var tmp = attachments;
+			var arrData = [[]], arrMatches = [];
+			while(arrMatches = objPattern.exec(attachments)) {
+				
+				for(var i = 0; i < data[0].length; i++) {
+					
+					if(data[0][i] == "") { continue; }
+					
+					if(arrMatches[1] && arrMatches[1] == data[0][i]) {
+						tmp = tmp.replace(arrMatches[0], data[row][i]);
+						break;
+					}
+					
+					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] == data[row][i]) {
+						tmp = tmp.replace(arrMatches[0], arrMatches[4]);
+						break;
+					}
+					
+					if(arrMatches[2] && arrMatches[2] == data[0][i] && arrMatches[3] != data[row][i]) {
+						tmp = tmp.replace(arrMatches[0], "");
+						break;
+					}
+					
+					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] == data[row][i]) {
+						tmp = tmp.replace(arrMatches[0], arrMatches[7]);
+						break;
+					}
+					
+					if(arrMatches[5] && arrMatches[5] == data[0][i] && arrMatches[6] != data[row][i]) {
+						tmp = tmp.replace(arrMatches[0], arrMatches[8]);
+						break;
+					}
+					
+				}
+				
+			}
+			attachments = tmp;
+			/* replace attachments end */
+			
 			/* body start */
 			var body;
 			if(mailmergeOverlay.format == "HTML") {
@@ -611,14 +746,14 @@ var mailmergeOverlay = {
 			mailmergeOverlay.dump("Mail Merge: Subject" + "\n" + subject);
 			mailmergeOverlay.dump("Mail Merge: Body" + "\n" + body);
 			
-			mailmergeOverlay.compose(to, cc, bcc, subject, body, delivermode, format);
+			mailmergeOverlay.compose(to, cc, bcc, subject, body, attachments, delivermode, format);
 			
 		}
 		/* compose end */
 		
 	},
 	
-	compose: function(to, cc, bcc, subject, body, delivermode, format) {
+	compose: function(to, cc, bcc, subject, body, attachments, delivermode, format) {
 		
 		var compose = Components.classes["@mozilla.org/messengercompose/compose;1"].createInstance(Components.interfaces.nsIMsgCompose);
 		var composeParams = Components.classes["@mozilla.org/messengercompose/composeparams;1"].createInstance(Components.interfaces.nsIMsgComposeParams);
@@ -644,7 +779,26 @@ var mailmergeOverlay = {
 		
 		compFields.otherRandomHeaders = gMsgCompose.compFields.otherRandomHeaders;
 		
-		Attachments2CompFields(compFields);
+		/* attachments start */
+		var bucket = document.getElementById("attachmentBucket");
+		for(var i = 0; i < bucket.itemCount; i++) {
+			
+			compFields.addAttachment(bucket.getItemAtIndex(i).attachment);
+			
+		}
+		
+		var attachments = attachments.split(",");
+		for(var i = 0; i < attachments.length; i++) {
+			
+			if(attachments[i] == "") { continue; }
+			
+			var attachment = Components.classes["@mozilla.org/messengercompose/attachment;1"].createInstance(Components.interfaces.nsIMsgAttachment);
+			attachment.url = attachments[i];
+			
+			compFields.addAttachment(attachment);
+			
+		}
+		/* attachments end */
 		
 		composeParams.composeFields = compFields;
 		composeParams.format = format;
@@ -700,6 +854,7 @@ var mailmergeOverlay = {
 		mailmergeOverlay.action = prefs.getCharPref("action");
 		mailmergeOverlay.delivermode = prefs.getCharPref("delivermode");
 		mailmergeOverlay.format = prefs.getCharPref("format");
+		mailmergeOverlay.attachments = prefs.getCharPref("attachments");
 		mailmergeOverlay.filename = prefs.getCharPref("filename");
 		mailmergeOverlay.characterset = prefs.getCharPref("characterset");
 		mailmergeOverlay.fielddelimiter = prefs.getCharPref("fielddelimiter");
