@@ -2,6 +2,7 @@
 <!ENTITY mailmerge.about.support "Support:">
 <!ENTITY mailmerge.about.license "License:">
 <!ENTITY mailmerge.about.donation "Donation:">
+<!ENTITY mailmerge.about.euro "Euro">
 <!ENTITY mailmerge.compose.current "Current:">
 <!ENTITY mailmerge.compose.total "Total:">
 <!ENTITY mailmerge.compose.time "Time:">

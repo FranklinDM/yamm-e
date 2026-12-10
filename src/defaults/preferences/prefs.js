@@ -12,4 +12,5 @@ pref("extensions.mailmerge.pause", '');
 pref("extensions.mailmerge.at", '');
 pref("extensions.mailmerge.recur", '');
 pref("extensions.mailmerge.every", '');
+pref("extensions.mailmerge.connections", 1);
 pref("extensions.mailmerge.debug", false);

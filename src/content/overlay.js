@@ -22,7 +22,7 @@ var mailmerge = {
 			}
 			
 			mailmerge.editor = gMsgCompose.editor.outputToString("text/html", 4);
-			mailmerge.compose();
+			window.setTimeout(function() { mailmerge.compose(); }, 1000);
 			
 		}
 		
@@ -47,7 +47,7 @@ var mailmerge = {
 			}
 			
 			mailmerge.editor = gMsgCompose.editor.outputToString("text/html", 4);
-			mailmerge.compose();
+			window.setTimeout(function() { mailmerge.compose(); }, 1000);
 			
 		}
 		
@@ -55,7 +55,7 @@ var mailmerge = {
 	
 	compose: function() {
 		
-		if(gSendOrSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
+		if(window.gSendOrSaveOperationInProgress || window.gSendOperationInProgress || window.gSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
 		
 		window.openDialog("chrome://mailmerge/content/compose.xul", "_blank", "chrome,dialog,modal,centerscreen", null);
 		window.close();
