@@ -233,8 +233,8 @@ var mailmergeCompose = {
 		/* message start */
 		var data = mailmergeCompose.csv(data, params.fielddelimiter, params.textdelimiter);
 		
-		var start = (params.start == "") ? 1 : params.start;
-		var stop = (params.stop == "") ? data.length -1 : params.stop;
+		var start = (params.start == "") ? 1 : parseInt(params.start);
+		var stop = (params.stop == "") ? data.length - 1 : parseInt(params.stop);
 		
 		for(var row = start; row <= stop; row++) {
 			
