@@ -73,20 +73,45 @@ var mailmergeOverlay = {
 			/* addressbook start */
 			var card;
 			
-			var objPattern = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
-			var arrMatches = objPattern.exec(to[i]);
-			arrMatches = (arrMatches[2] || arrMatches[3]);
-			
-			var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
-			while(addressbooks.hasMoreElements()) {
+			try {
 				
-				var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
+				var objPattern = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
+				var arrMatches = objPattern.exec(to[i]);
+				arrMatches = (arrMatches[2] || arrMatches[3]);
 				
-				card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches, false);
-				if(card) { break; }
+				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+				while(addressbooks.hasMoreElements()) {
+					
+					var addressbook = addressbooks.getNext();
+					if(addressbook instanceof Components.interfaces.nsIAbMDBDirectory) {
+						
+						addressbook.QueryInterface(Components.interfaces.nsIAbDirectory);
+						
+						card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches, false);
+						if(card) { break; }
+						
+					}
+					
+				}
+				
+			} catch(e) {
+				
+				mailmergeOverlay.dump("Mail Merge: Addressbook" + "\n" + e);
+				alert(e);
+				return;
 				
 			}
 			/* addressbook end */
+			
+			/* cc start */
+			var cc = gMsgCompose.compFields.cc;
+			cc = cc.replace(new RegExp('"', 'g'), '');
+			/* cc end */
+			
+			/* bcc start */
+			var bcc = gMsgCompose.compFields.bcc;
+			bcc = bcc.replace(new RegExp('"', 'g'), '');
+			/* bcc end */
 			
 			/* subject start */
 			var subject = gMsgCompose.compFields.subject;
@@ -113,11 +138,13 @@ var mailmergeOverlay = {
 			if(to[i] == "" || to[i].indexOf("@") == -1) { continue; }
 			
 			mailmergeOverlay.dump("Mail Merge: To" + "\n" + to[i]);
+			mailmergeOverlay.dump("Mail Merge: Cc" + "\n" + cc);
+			mailmergeOverlay.dump("Mail Merge: Bcc" + "\n" + bcc);
 			mailmergeOverlay.dump("Mail Merge: Subject" + "\n" + subject);
 			mailmergeOverlay.dump("Mail Merge: Body" + "\n" + body);
 			mailmergeOverlay.dump("Mail Merge: Attachments" + "\n" + attachments);
 			
-			mailmergeOverlay.compose(to[i], "", "", subject, body, attachments);
+			mailmergeOverlay.compose(to[i], cc, bcc, subject, body, attachments);
 			
 		}
 		/* compose end */
@@ -480,7 +507,7 @@ var mailmergeOverlay = {
 	
 	close: function() {
 		
-		if(gSendOrSaveOperationInProgress) { setTimeout("mailmergeOverlay.close()", 1000); return; }
+		if(gSendOrSaveOperationInProgress) { setTimeout(function() { mailmergeOverlay.close(); }, 1000); return; }
 		window.close();
 		
 	},
