@@ -309,12 +309,10 @@ var mailmerge = {
 		
 		/* body start */
 		var body = window.opener.mailmerge.editor;
-		body = body.replace(new RegExp('  ', 'g'), '');
-		body = body.replace(new RegExp('\n', 'g'), ' ');
+		body = body.replace(new RegExp('<body style="[^"]*">', 'g'), '<body>');
 		body = body.replace(new RegExp('%7B', 'g'), '{');
 		body = body.replace(new RegExp('%7C', 'g'), '|');
 		body = body.replace(new RegExp('%7D', 'g'), '}');
-		body = body.replace(new RegExp('<body style="[^"]*">', 'g'), '<body>');
 		body = mailmerge.substitute(body, object);
 		/* body end */
 		
@@ -592,6 +590,15 @@ var mailmerge = {
 		
 		var arrMatches = objPattern.exec(string);
 		if(!arrMatches) { return string; }
+		
+		/* workaround start */
+		for(var i = 1; i < arrMatches.length; i++) {
+			
+			if(!arrMatches[i]) { continue; }
+			arrMatches[i] = arrMatches[i].replace(new RegExp('\n(  )*', 'g'), ' ');
+			
+		}
+		/* workaround end */
 		
 		if(mailmerge.source == "AddressBook" && object) {
 			

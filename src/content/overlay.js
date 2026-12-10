@@ -10,6 +10,15 @@ var mailmerge = {
 		if(params.accept) {
 			
 			SaveAsTemplate();
+			
+			if(!gMsgCompose.compFields.to) {
+				
+				var string = document.getElementById("mailmerge-stringbundle").getString("12511");
+				alert("Mail Merge: Error" + "\n" + string);
+				return;
+				
+			}
+			
 			mailmerge.editor = gMsgCompose.editor.outputToString("text/html", 4);
 			mailmerge.compose();
 			

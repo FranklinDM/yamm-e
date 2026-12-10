@@ -7,6 +7,10 @@
 	
 	<script type="application/x-javascript" src="chrome://mailmerge/content/overlay.js" />
 	
+	<stringbundleset>
+		<stringbundle id="mailmerge-stringbundle" src="chrome://messenger/locale/messengercompose/composeMsgs.properties" />
+	</stringbundleset>
+	
 	<menupopup id="menu_FilePopup">
 		<menuitem
 			id="mailmerge-menu"
