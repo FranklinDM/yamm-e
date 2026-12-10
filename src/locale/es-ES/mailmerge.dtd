@@ -35,5 +35,5 @@
 <!ENTITY mailmerge.dialog.options "Opciones">
 <!ENTITY mailmerge.dialog.options.debug "Depurar">
 
-<!ENTITY mailmerge.overlay.sendnow "Enviar Ahora">
-<!ENTITY mailmerge.overlay.sendlater "Enviar Más Tarde">
+<!ENTITY mailmerge.overlay.sendnow "Enviar ahora">
+<!ENTITY mailmerge.overlay.sendlater "Enviar más tarde">

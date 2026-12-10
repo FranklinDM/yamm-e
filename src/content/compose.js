@@ -1,5 +1,6 @@
 "use strict";
 Components.utils.import("resource://gre/modules/Services.jsm");
+Components.utils.import("resource:///modules/jsmime.jsm");
 
 var gMsgCompose = window.opener.gMsgCompose;
 gMsgCompose.compFields.body = window.opener.mailmerge.editor;
@@ -100,8 +101,8 @@ var mailmerge = {
 		/* source end */
 		
 		/* batch start */
-		mailmerge.start = (mailmerge.prefs.start == "") ? 1 : parseInt(mailmerge.prefs.start);
-		mailmerge.stop = (mailmerge.prefs.stop == "") ? mailmerge.to.length - 1 : parseInt(mailmerge.prefs.stop);
+		mailmerge.start = (mailmerge.prefs.start == "") ? 1 : Math.max(1, Math.min(mailmerge.to.length - 1, parseInt(mailmerge.prefs.start)));
+		mailmerge.stop = (mailmerge.prefs.stop == "") ? mailmerge.to.length - 1 : Math.max(1, Math.min(mailmerge.to.length - 1, parseInt(mailmerge.prefs.stop)));
 		mailmerge.index = mailmerge.start - 1;
 		/* batch end */
 		
@@ -126,7 +127,7 @@ var mailmerge = {
 		mailmerge.prefs.source = prefs.getCharPref("source");
 		mailmerge.prefs.delivermode = prefs.getCharPref("delivermode");
 		mailmerge.prefs.attachments = prefs.getCharPref("attachments");
-		mailmerge.prefs.file = prefs.getCharPref("file");
+		mailmerge.prefs.file = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
 		mailmerge.prefs.characterset = prefs.getCharPref("characterset");
 		mailmerge.prefs.fielddelimiter = prefs.getCharPref("fielddelimiter");
 		mailmerge.prefs.textdelimiter = prefs.getCharPref("textdelimiter");
@@ -182,7 +183,7 @@ var mailmerge = {
 		mailmerge.object = [""];
 		
 		/* to start */
-		var to = gMsgCompose.compFields.to;
+		var to = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.to);
 		to = to.replace(new RegExp('"', 'g'), '');
 		to = to.split(",");
 		/* to end */
@@ -281,7 +282,7 @@ var mailmerge = {
 			/* object end */
 			
 			/* to start */
-			var to = gMsgCompose.compFields.to;
+			var to = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.to);
 			to = to.replace(new RegExp('"', 'g'), '');
 			to = mailmerge.substitute(to, object);
 			/* to end */
@@ -365,19 +366,19 @@ var mailmerge = {
 		/* to end */
 		
 		/* cc start */
-		var cc = gMsgCompose.compFields.cc;
+		var cc = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.cc);
 		cc = cc.replace(new RegExp('"', 'g'), '');
 		cc = mailmerge.substitute(cc, object);
 		/* cc end */
 		
 		/* bcc start */
-		var bcc = gMsgCompose.compFields.bcc;
+		var bcc = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.bcc);
 		bcc = bcc.replace(new RegExp('"', 'g'), '');
 		bcc = mailmerge.substitute(bcc, object);
 		/* bcc end */
 		
 		/* reply start */
-		var reply = gMsgCompose.compFields.replyTo;
+		var reply = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.replyTo);
 		reply = reply.replace(new RegExp('"', 'g'), '');
 		reply = mailmerge.substitute(reply, object);
 		/* reply end */
@@ -438,32 +439,32 @@ var mailmerge = {
 		progress.registerListener(gProgressListener);
 		/* progress end */
 		
-		/* compFields start */
+		/* compfields start */
 		var compFields = Components.classes["@mozilla.org/messengercompose/composefields;1"].createInstance(Components.interfaces.nsIMsgCompFields);
-		/* compFields end */
+		/* compfields end */
 		
-		/* composeParams start */
+		/* composeparams start */
 		var composeParams = Components.classes["@mozilla.org/messengercompose/composeparams;1"].createInstance(Components.interfaces.nsIMsgComposeParams);
 		composeParams.type = Components.interfaces.nsIMsgCompType.New;
 		composeParams.format = (gMsgCompose.composeHTML) ? Components.interfaces.nsIMsgCompFormat.HTML : Components.interfaces.nsIMsgCompFormat.PlainText;
 		composeParams.identity = gMsgCompose.identity;
 		composeParams.composeFields = compFields;
-		/* composeParams end */
+		/* composeparams end */
 		
 		/* compose start */
 		var compose = Components.classes["@mozilla.org/messengercompose/compose;1"].createInstance(Components.interfaces.nsIMsgCompose);
 		compose.initialize(composeParams);
 		/* compose end */
 		
-		/* compFields start */
+		/* compfields start */
 		compFields.to = to;
 		compFields.cc = cc;
 		compFields.bcc = bcc;
 		compFields.replyTo = reply;
 		compFields.subject = subject;
-		/* compFields end */
+		/* compfields end */
 		
-		/* compFields start */
+		/* compfields start */
 		compFields.attachVCard = gMsgCompose.compFields.attachVCard;
 		compFields.characterSet = gMsgCompose.compFields.characterSet;
 		compFields.DSN = gMsgCompose.compFields.DSN;
@@ -472,9 +473,9 @@ var mailmerge = {
 		compFields.priority = gMsgCompose.compFields.priority;
 		compFields.returnReceipt = gMsgCompose.compFields.returnReceipt;
 		compFields.securityInfo = gMsgCompose.compFields.securityInfo;
-		/* compFields end */
+		/* compfields end */
 		
-		/* otherRandomHeaders start */
+		/* otherrandomheaders start */
 		try {
 			
 			/* Thunderbird */
@@ -490,7 +491,7 @@ var mailmerge = {
 			}
 			
 		} catch(e) {}
-		/* otherRandomHeaders end */
+		/* otherrandomheaders end */
 		
 		/* sendlater start */
 		if(mailmerge.prefs.delivermode == "SaveAsDraft" && window.opener.Sendlater3Util && at) {

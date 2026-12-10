@@ -42,7 +42,7 @@ var mailmerge = {
 		document.getElementById("mailmerge-source").value = prefs.getCharPref("source");
 		document.getElementById("mailmerge-delivermode").value = prefs.getCharPref("delivermode");
 		document.getElementById("mailmerge-attachments").value = prefs.getCharPref("attachments");
-		document.getElementById("mailmerge-file").value = prefs.getCharPref("file");
+		document.getElementById("mailmerge-file").value = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
 		document.getElementById("mailmerge-characterset").value = prefs.getCharPref("characterset");
 		document.getElementById("mailmerge-fielddelimiter").value = prefs.getCharPref("fielddelimiter");
 		document.getElementById("mailmerge-textdelimiter").value = prefs.getCharPref("textdelimiter");
@@ -65,7 +65,6 @@ var mailmerge = {
 		prefs.setCharPref("source", document.getElementById("mailmerge-source").value);
 		prefs.setCharPref("delivermode", document.getElementById("mailmerge-delivermode").value);
 		prefs.setCharPref("attachments", document.getElementById("mailmerge-attachments").value);
-		prefs.setCharPref("file", document.getElementById("mailmerge-file").value);
 		prefs.setCharPref("characterset", document.getElementById("mailmerge-characterset").value);
 		prefs.setCharPref("fielddelimiter", document.getElementById("mailmerge-fielddelimiter").value);
 		prefs.setCharPref("textdelimiter", document.getElementById("mailmerge-textdelimiter").value);
@@ -76,6 +75,10 @@ var mailmerge = {
 		prefs.setCharPref("recur", document.getElementById("mailmerge-recur").value);
 		prefs.setCharPref("every", document.getElementById("mailmerge-every").value);
 		prefs.setBoolPref("debug", document.getElementById("mailmerge-debug").checked);
+		
+		var string = Components.classes["@mozilla.org/supports-string;1"].createInstance(Components.interfaces.nsISupportsString);
+		string.data = document.getElementById("mailmerge-file").value;
+		prefs.setComplexValue("file", Components.interfaces.nsISupportsString, string);
 		
 		window.arguments[0].accept = true;
 		

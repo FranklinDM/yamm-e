@@ -35,5 +35,5 @@
 <!ENTITY mailmerge.dialog.options "Opzioni">
 <!ENTITY mailmerge.dialog.options.debug "Mettere a Punto">
 
-<!ENTITY mailmerge.overlay.sendnow "Invia Ora">
-<!ENTITY mailmerge.overlay.sendlater "Invia Più Tardi">
+<!ENTITY mailmerge.overlay.sendnow "Invia ora">
+<!ENTITY mailmerge.overlay.sendlater "Invia più tardi">

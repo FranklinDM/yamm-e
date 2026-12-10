@@ -1,4 +1,4 @@
-<!ENTITY mailmerge.about.developer "Wywoływacz:">
+<!ENTITY mailmerge.about.developer "Programista:">
 <!ENTITY mailmerge.about.support "Wsparcie:">
 <!ENTITY mailmerge.about.license "Licencja:">
 <!ENTITY mailmerge.about.donation "Darowizna:">
@@ -35,5 +35,5 @@
 <!ENTITY mailmerge.dialog.options "Opcje">
 <!ENTITY mailmerge.dialog.options.debug "Debuguj">
 
-<!ENTITY mailmerge.overlay.sendnow "Wyślij Teraz">
-<!ENTITY mailmerge.overlay.sendlater "Wyślij Później">
+<!ENTITY mailmerge.overlay.sendnow "Wyślij teraz">
+<!ENTITY mailmerge.overlay.sendlater "Wyślij później">
