@@ -64,6 +64,7 @@ var mailmerge = {
 		dialog += "delivermode: " + mailmerge.delivermode + "\n";
 		dialog += "format: " + mailmerge.format + "\n";
 		dialog += "attachments: " + mailmerge.attachments + "\n";
+		dialog += "date: " + mailmerge.date + "\n";
 		dialog += "file: " + mailmerge.file + "\n";
 		dialog += "characterset: " + mailmerge.characterset + "\n";
 		dialog += "fielddelimiter: " + mailmerge.fielddelimiter + "\n";
@@ -322,6 +323,11 @@ var mailmerge = {
 		attachments = mailmerge.substitute(attachments, object);
 		/* attachments end */
 		
+		/* date start */
+		var date = mailmerge.date;
+		date = mailmerge.substitute(date, object);
+		/* date end */
+		
 		/* pause start */
 		var pause = mailmerge.pause;
 		pause = mailmerge.substitute(pause, object);
@@ -335,14 +341,15 @@ var mailmerge = {
 		//mailmerge.dump("Mail Merge: Subject" + "\n" + subject);
 		//mailmerge.dump("Mail Merge: Body" + "\n" + body);
 		//mailmerge.dump("Mail Merge: Attachments" + "\n" + attachments);
+		//mailmerge.dump("Mail Merge: Date" + "\n" + date);
 		//mailmerge.dump("Mail Merge: Pause" + "\n" + pause);
 		/* debug end */
 		
-		window.setTimeout(function() { mailmerge.send(to, cc, bcc, subject, body, attachments); }, pause);
+		window.setTimeout(function() { mailmerge.send(to, cc, bcc, subject, body, attachments, date); }, pause);
 		
 	},
 	
-	send: function(to, cc, bcc, subject, body, attachments) {
+	send: function(to, cc, bcc, subject, body, attachments, date) {
 		
 		/* update start */
 		mailmerge.update();
@@ -390,6 +397,26 @@ var mailmerge = {
 		
 		compFields.otherRandomHeaders = gMsgCompose.compFields.otherRandomHeaders;
 		/* compFields end */
+		
+		/* date start */
+		if(mailmerge.delivermode == "SaveAsDraft" && window.opener.Sendlater3Util && date) {
+			
+			try {
+				
+				compFields.otherRandomHeaders += "X-Send-Later-At: " + new Date(date) + "\n";
+				compFields.otherRandomHeaders += "X-Send-Later-Uuid: " + window.opener.Sendlater3Util.getInstanceUuid() + "\n";
+				
+			} catch(e) {
+				
+				alert("Mail Merge: Error" + "\n" + e.message);
+				mailmerge.dump("Mail Merge: Error" + "\n" + e);
+				window.close();
+				return;
+				
+			}
+			
+		}
+		/* date end */
 		
 		/* attachments start */
 		var bucket = window.opener.document.getElementById("attachmentBucket");
@@ -502,10 +529,21 @@ var mailmerge = {
 		/* format end */
 		
 		/* editor start */
-		compose.editor.QueryInterface(Components.interfaces.nsIHTMLEditor);
-		compose.editor.documentCharacterSet = gMsgCompose.compFields.characterSet;
-		compose.editor.rebuildDocumentFromSource("");
-		compose.editor.rebuildDocumentFromSource(body);
+		try {
+			
+			compose.editor.QueryInterface(Components.interfaces.nsIHTMLEditor);
+			compose.editor.documentCharacterSet = gMsgCompose.compFields.characterSet;
+			compose.editor.rebuildDocumentFromSource("");
+			compose.editor.rebuildDocumentFromSource(body);
+			
+		} catch(e) {
+			
+			alert("Mail Merge: Error" + "\n" + e.message);
+			mailmerge.dump("Mail Merge: Error" + "\n" + e);
+			window.close();
+			return;
+			
+		}
 		/* editor end */
 		
 		try {
@@ -523,10 +561,21 @@ var mailmerge = {
 		}
 		
 		/* editor start */
-		gMsgCompose.editor.QueryInterface(Components.interfaces.nsIHTMLEditor);
-		gMsgCompose.editor.documentCharacterSet = gMsgCompose.compFields.characterSet;
-		gMsgCompose.editor.rebuildDocumentFromSource("");
-		gMsgCompose.editor.rebuildDocumentFromSource(window.opener.mailmerge.editor);
+		try {
+			
+			gMsgCompose.editor.QueryInterface(Components.interfaces.nsIHTMLEditor);
+			gMsgCompose.editor.documentCharacterSet = gMsgCompose.compFields.characterSet;
+			gMsgCompose.editor.rebuildDocumentFromSource("");
+			gMsgCompose.editor.rebuildDocumentFromSource(window.opener.mailmerge.editor);
+			
+		} catch(e) {
+			
+			alert("Mail Merge: Error" + "\n" + e.message);
+			mailmerge.dump("Mail Merge: Error" + "\n" + e);
+			window.close();
+			return;
+			
+		}
 		/* editor end */
 		
 		window.setTimeout(function() { mailmerge.compose(); }, 50);
@@ -808,6 +857,7 @@ var mailmerge = {
 		mailmerge.delivermode = prefs.getCharPref("delivermode");
 		mailmerge.format = prefs.getCharPref("format");
 		mailmerge.attachments = prefs.getCharPref("attachments");
+		mailmerge.date = prefs.getCharPref("date");
 		mailmerge.file = prefs.getCharPref("file");
 		mailmerge.characterset = prefs.getCharPref("characterset");
 		mailmerge.fielddelimiter = prefs.getCharPref("fielddelimiter");

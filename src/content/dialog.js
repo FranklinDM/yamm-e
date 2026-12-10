@@ -40,6 +40,7 @@ var mailmerge = {
 		document.getElementById("mailmerge-delivermode").value = prefs.getCharPref("delivermode");
 		document.getElementById("mailmerge-format").value = prefs.getCharPref("format");
 		document.getElementById("mailmerge-attachments").value = prefs.getCharPref("attachments");
+		document.getElementById("mailmerge-date").value = prefs.getCharPref("date");
 		document.getElementById("mailmerge-file").value = prefs.getCharPref("file");
 		document.getElementById("mailmerge-characterset").value = prefs.getCharPref("characterset");
 		document.getElementById("mailmerge-fielddelimiter").value = prefs.getCharPref("fielddelimiter");
@@ -49,7 +50,7 @@ var mailmerge = {
 		document.getElementById("mailmerge-pause").value = prefs.getCharPref("pause");
 		document.getElementById("mailmerge-debug").checked = prefs.getBoolPref("debug");
 		
-		mailmerge.source();
+		mailmerge.update();
 		
 	},
 	
@@ -61,6 +62,7 @@ var mailmerge = {
 		prefs.setCharPref("delivermode", document.getElementById("mailmerge-delivermode").value);
 		prefs.setCharPref("format", document.getElementById("mailmerge-format").value);
 		prefs.setCharPref("attachments", document.getElementById("mailmerge-attachments").value);
+		prefs.setCharPref("date", document.getElementById("mailmerge-date").value);
 		prefs.setCharPref("file", document.getElementById("mailmerge-file").value);
 		prefs.setCharPref("characterset", document.getElementById("mailmerge-characterset").value);
 		prefs.setCharPref("fielddelimiter", document.getElementById("mailmerge-fielddelimiter").value);
@@ -93,8 +95,9 @@ var mailmerge = {
 		
 	},
 	
-	source: function() {
+	update: function() {
 		
+		document.getElementById("mailmerge-sendlater").hidden = !(document.getElementById("mailmerge-delivermode").value == "SaveAsDraft" && window.opener.Sendlater3Util);
 		document.getElementById("mailmerge-csv").hidden = !(document.getElementById("mailmerge-source").value == "CSV");
 		window.sizeToContent();
 		

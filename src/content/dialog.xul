@@ -25,11 +25,11 @@
 			<rows>
 				<row>
 					<label control="mailmerge-source" value="Source:" />
-					<menulist id="mailmerge-source" oncommand="mailmerge.source()" />
+					<menulist id="mailmerge-source" oncommand="mailmerge.update()" />
 				</row>
 				<row>
 					<label control="mailmerge-delivermode" value="Deliver Mode:" />
-					<menulist id="mailmerge-delivermode" />
+					<menulist id="mailmerge-delivermode" oncommand="mailmerge.update()" />
 				</row>
 				<row>
 					<label control="mailmerge-format" value="Format:" />
@@ -38,6 +38,10 @@
 				<row>
 					<label control="mailmerge-attachments" value="Attachments:" />
 					<textbox id="mailmerge-attachments" />
+				</row>
+				<row id="mailmerge-sendlater">
+					<label control="mailmerge-date" value="Date:" />
+					<textbox id="mailmerge-date" />
 				</row>
 			</rows>
 		</grid>
