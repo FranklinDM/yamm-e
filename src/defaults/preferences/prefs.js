@@ -1,6 +1,7 @@
 pref("extensions.mailmerge.source", 'AddressBook');
 pref("extensions.mailmerge.delivermode", 'Later');
 pref("extensions.mailmerge.attachments", '');
+pref("extensions.mailmerge.cardbook", '');
 pref("extensions.mailmerge.addressbook", '');
 pref("extensions.mailmerge.file", '');
 pref("extensions.mailmerge.characterset", 'UTF-8');

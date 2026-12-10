@@ -8,6 +8,7 @@ var mailmerge = {
 		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
 		var stringbundle = document.getElementById("mailmerge-stringbundle");
 		
+		if(window.opener.cardbookRepository) { document.getElementById("mailmerge-message-source").appendItem(stringbundle.getString("mailmerge.dialog.source.cardbook"), "Cardbook"); }
 		document.getElementById("mailmerge-message-source").appendItem(stringbundle.getString("mailmerge.dialog.source.addressbook"), "AddressBook");
 		document.getElementById("mailmerge-message-source").appendItem(stringbundle.getString("mailmerge.dialog.source.csv"), "CSV");
 		document.getElementById("mailmerge-message-source").selectedIndex = 0;
@@ -17,7 +18,12 @@ var mailmerge = {
 		document.getElementById("mailmerge-message-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.sendnow"), "Now");
 		document.getElementById("mailmerge-message-delivermode").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-addressbook-addressbook").appendItem("", "");
+		document.getElementById("mailmerge-cardbook-cardbook").appendItem(stringbundle.getString("mailmerge.dialog.addressbook"), "");
+		if(window.opener.cardbookRepository) { mailmerge.cardbook(); }
+		document.getElementById("mailmerge-cardbook-cardbook").selectedIndex = 0;
+		
+		document.getElementById("mailmerge-addressbook-addressbook").appendItem(stringbundle.getString("mailmerge.dialog.addressbook"), "");
+		mailmerge.addressbook();
 		document.getElementById("mailmerge-addressbook-addressbook").selectedIndex = 0;
 		
 		document.getElementById("mailmerge-csv-characterset").appendItem(stringbundle.getString("mailmerge.dialog.characterset.utf8"), "UTF-8");
@@ -42,26 +48,10 @@ var mailmerge = {
 		document.getElementById("mailmerge-sendlater-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.yearly"), "yearly");
 		document.getElementById("mailmerge-sendlater-recur").selectedIndex = 0;
 		
-		var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
-		while(addressbooks.hasMoreElements()) {
-			
-			try {
-				
-				var addressbook = addressbooks.getNext();
-				addressbook.QueryInterface(Components.interfaces.nsIAbDirectory);
-				
-				addressbook.getCardFromProperty("PrimaryEmail", "", false);
-				
-				document.getElementById("mailmerge-addressbook-addressbook").appendItem(addressbook.dirName, addressbook.uuid);
-				document.getElementById("mailmerge-addressbook-addressbook").selectedIndex = 0;
-				
-			} catch(e) {}
-			
-		}
-		
 		document.getElementById("mailmerge-message-source").value = prefs.getCharPref("source");
 		document.getElementById("mailmerge-message-delivermode").value = prefs.getCharPref("delivermode");
 		document.getElementById("mailmerge-message-attachments").value = prefs.getCharPref("attachments");
+		document.getElementById("mailmerge-cardbook-cardbook").value = prefs.getComplexValue("cardbook", Components.interfaces.nsISupportsString).data;
 		document.getElementById("mailmerge-addressbook-addressbook").value = prefs.getComplexValue("addressbook", Components.interfaces.nsISupportsString).data;
 		document.getElementById("mailmerge-csv-file").value = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
 		document.getElementById("mailmerge-csv-characterset").value = prefs.getCharPref("characterset");
@@ -98,6 +88,10 @@ var mailmerge = {
 		prefs.setBoolPref("debug", document.getElementById("mailmerge-options-debug").checked);
 		
 		var string = Components.classes["@mozilla.org/supports-string;1"].createInstance(Components.interfaces.nsISupportsString);
+		string.data = document.getElementById("mailmerge-cardbook-cardbook").value;
+		prefs.setComplexValue("cardbook", Components.interfaces.nsISupportsString, string);
+		
+		var string = Components.classes["@mozilla.org/supports-string;1"].createInstance(Components.interfaces.nsISupportsString);
 		string.data = document.getElementById("mailmerge-addressbook-addressbook").value;
 		prefs.setComplexValue("addressbook", Components.interfaces.nsISupportsString, string);
 		
@@ -112,6 +106,44 @@ var mailmerge = {
 	help: function() {
 		
 		window.openDialog("chrome://mailmerge/content/about.xul", "_blank", "chrome,dialog,modal,centerscreen", null);
+		
+	},
+	
+	cardbook: function() {
+		
+		Components.utils.import("chrome://cardbook/content/cardbookRepository.js");
+		
+		var accounts = cardbookRepository.cardbookAccounts;
+		for(var j = 0; j < accounts.length; j++) {
+			
+			var account = accounts[j];
+			if(!account[6]) { continue; }
+			
+			document.getElementById("mailmerge-cardbook-cardbook").appendItem(account[0], account[4]);
+			document.getElementById("mailmerge-cardbook-cardbook").selectedIndex = 0;
+			
+		}
+		
+	},
+	
+	addressbook: function() {
+		
+		var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+		while(addressbooks.hasMoreElements()) {
+			
+			try {
+				
+				var addressbook = addressbooks.getNext();
+				addressbook.QueryInterface(Components.interfaces.nsIAbDirectory);
+				
+				addressbook.getCardFromProperty("PrimaryEmail", "", false);
+				
+				document.getElementById("mailmerge-addressbook-addressbook").appendItem(addressbook.dirName, addressbook.uuid);
+				document.getElementById("mailmerge-addressbook-addressbook").selectedIndex = 0;
+				
+			} catch(e) {}
+			
+		}
 		
 	},
 	
@@ -130,6 +162,7 @@ var mailmerge = {
 	
 	update: function() {
 		
+		document.getElementById("mailmerge-cardbook").hidden = !(document.getElementById("mailmerge-message-source").value == "Cardbook");
 		document.getElementById("mailmerge-addressbook").hidden = !(document.getElementById("mailmerge-message-source").value == "AddressBook");
 		document.getElementById("mailmerge-csv").hidden = !(document.getElementById("mailmerge-message-source").value == "CSV");
 		document.getElementById("mailmerge-sendlater").hidden = !(document.getElementById("mailmerge-message-delivermode").value == "SaveAsDraft" && window.opener.Sendlater3Util);

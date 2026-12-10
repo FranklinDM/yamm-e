@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "Modo de Entrega:">
 <!ENTITY mailmerge.dialog.message.attachments "Adjuntos:">
 
+<!ENTITY mailmerge.dialog.cardbook "Cardbook">
+<!ENTITY mailmerge.dialog.cardbook.cardbook "Libreta de Direcciones">
+
 <!ENTITY mailmerge.dialog.addressbook "Libreta de Direcciones">
 <!ENTITY mailmerge.dialog.addressbook.addressbook "Libreta de Direcciones">
 

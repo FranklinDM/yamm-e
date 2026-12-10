@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "Verzendmodus:">
 <!ENTITY mailmerge.dialog.message.attachments "Bijlagen:">
 
+<!ENTITY mailmerge.dialog.cardbook "Cardbook">
+<!ENTITY mailmerge.dialog.cardbook.cardbook "Adresboek">
+
 <!ENTITY mailmerge.dialog.addressbook "Adresboek">
 <!ENTITY mailmerge.dialog.addressbook.addressbook "Adresboek">
 

@@ -58,6 +58,7 @@ var mailmerge = {
 		dialog += "source: " + mailmerge.prefs.source + "\n";
 		dialog += "delivermode: " + mailmerge.prefs.delivermode + "\n";
 		dialog += "attachments: " + mailmerge.prefs.attachments + "\n";
+		dialog += "cardbook: " + mailmerge.prefs.cardbook + "\n";
 		dialog += "addressbook: " + mailmerge.prefs.addressbook + "\n";
 		dialog += "file: " + mailmerge.prefs.file + "\n";
 		dialog += "characterset: " + mailmerge.prefs.characterset + "\n";
@@ -87,6 +88,11 @@ var mailmerge = {
 		/* source start */
 		switch(mailmerge.prefs.source) {
 			
+			case "Cardbook":
+				
+				mailmerge.cardbook();
+				break;
+				
 			case "AddressBook":
 				
 				mailmerge.addressbook();
@@ -129,6 +135,7 @@ var mailmerge = {
 		mailmerge.prefs.source = prefs.getCharPref("source");
 		mailmerge.prefs.delivermode = prefs.getCharPref("delivermode");
 		mailmerge.prefs.attachments = prefs.getCharPref("attachments");
+		mailmerge.prefs.cardbook = prefs.getComplexValue("cardbook", Components.interfaces.nsISupportsString).data;
 		mailmerge.prefs.addressbook = prefs.getComplexValue("addressbook", Components.interfaces.nsISupportsString).data;
 		mailmerge.prefs.file = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
 		mailmerge.prefs.characterset = prefs.getCharPref("characterset");
@@ -179,6 +186,62 @@ var mailmerge = {
 		
 	},
 	
+	cardbook: function() {
+		
+		mailmerge.to = [""];
+		mailmerge.object = [""];
+		
+		/* to start */
+		var to = gMsgCompose.compFields.to;
+		to = jsmime.headerparser.decodeRFC2047Words(to);
+		to = gMsgCompose.compFields.splitRecipients(to, false, {});
+		/* to end */
+		
+		/* array start */
+		for(var i = 0; i < to.length; i++) {
+			
+			if(to[i] == "" || to[i].indexOf("@") == -1) { continue; }
+			
+			var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
+			var arrMatches = objPattern.exec(to[i]);
+			arrMatches = (arrMatches[2] || arrMatches[3]);
+			
+			/* cardbook start */
+			try {
+				
+				Components.utils.import("chrome://cardbook/content/cardbookRepository.js");
+				
+				var card;
+				var accounts = cardbookRepository.cardbookAccounts;
+				
+				for(var j = 0; j < accounts.length; j++) {
+					
+					var account = accounts[j];
+					if(!account[6]) { continue; }
+					
+					if(mailmerge.prefs.cardbook && mailmerge.prefs.cardbook != account[4]) { continue; }
+					
+					card = cardbookRepository.cardbookDisplayCards[account[4]].filter(function(element) { for(var i = 0; i < element.email.length; i++) { if(element.email[i][0][0].toLowerCase() == arrMatches.toLowerCase()) { return true; } } })[0];
+					if(card) { break; }
+					
+				}
+				
+			} catch(e) {
+				
+				window.setTimeout(function() { mailmerge.error(e); }, 1000);
+				return;
+				
+			}
+			/* cardbook end */
+			
+			mailmerge.to.push(to[i]);
+			mailmerge.object.push(card);
+			
+		}
+		/* array end */
+		
+	},
+	
 	addressbook: function() {
 		
 		mailmerge.to = [""];
@@ -195,16 +258,16 @@ var mailmerge = {
 			
 			if(to[i] == "" || to[i].indexOf("@") == -1) { continue; }
 			
+			var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
+			var arrMatches = objPattern.exec(to[i]);
+			arrMatches = (arrMatches[2] || arrMatches[3]);
+			
 			/* addressbook start */
 			try {
 				
 				var card;
-				
-				var objPattern = new RegExp("\\s*(?:(.*) <(.*)>|(.*))\\s*", "g");
-				var arrMatches = objPattern.exec(to[i]);
-				arrMatches = (arrMatches[2] || arrMatches[3]);
-				
 				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+				
 				while(addressbooks.hasMoreElements()) {
 					
 					try {
@@ -749,6 +812,108 @@ var mailmerge = {
 		}
 		/* workaround end */
 		
+		if(mailmerge.prefs.source == "Cardbook" && object) {
+			
+			var card = object;
+			
+			if(arrMatches[1]) {
+				
+				/* {{name}} */
+				string = string.replace(arrMatches[0], mailmerge.split(card, arrMatches[1]));
+				return mailmerge.substitute(string, card);
+				
+			}
+			
+			if(arrMatches[2]) {
+				
+				/* {{name|if|then}} */
+				string = (mailmerge.split(card, arrMatches[2]) == arrMatches[3]) ? string.replace(arrMatches[0], arrMatches[4]) : string.replace(arrMatches[0], "");
+				return mailmerge.substitute(string, card);
+				
+			}
+			
+			if(arrMatches[5]) {
+				
+				/* {{name|if|then|else}} */
+				string = (mailmerge.split(card, arrMatches[5]) == arrMatches[6]) ? string.replace(arrMatches[0], arrMatches[7]) : string.replace(arrMatches[0], arrMatches[8]);
+				return mailmerge.substitute(string, card);
+				
+			}
+			
+			if(arrMatches[9]) {
+				
+				if(arrMatches[10] == "*") {
+					
+					/* {{name|*|if|then|else}} */
+					string = (mailmerge.split(card, arrMatches[9]).match(arrMatches[11])) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					return mailmerge.substitute(string, card);
+					
+				}
+				
+				if(arrMatches[10] == "^") {
+					
+					/* {{name|^|if|then|else}} */
+					string = (mailmerge.split(card, arrMatches[9]).match("^" + arrMatches[11])) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					return mailmerge.substitute(string, card);
+					
+				}
+				
+				if(arrMatches[10] == "$") {
+					
+					/* {{name|$|if|then|else}} */
+					string = (mailmerge.split(card, arrMatches[9]).match(arrMatches[11] + "$")) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					return mailmerge.substitute(string, card);
+					
+				}
+				
+			}
+			
+			if(arrMatches[9]) {
+				
+				if(arrMatches[10] == "==") {
+					
+					/* {{name|==|if|then|else}} */
+					string = (parseFloat(mailmerge.split(card, arrMatches[9]).replace(",",".")) == parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					return mailmerge.substitute(string, card);
+					
+				}
+				
+				if(arrMatches[10] == ">" || arrMatches[10] == "&gt;") {
+					
+					/* {{name|>|if|then|else}} */
+					string = (parseFloat(mailmerge.split(card, arrMatches[9]).replace(",",".")) > parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					return mailmerge.substitute(string, card);
+					
+				}
+				
+				if(arrMatches[10] == ">=" || arrMatches[10] == "&gt;=") {
+					
+					/* {{name|>=|if|then|else}} */
+					string = (parseFloat(mailmerge.split(card, arrMatches[9]).replace(",",".")) >= parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					return mailmerge.substitute(string, card);
+					
+				}
+				
+				if(arrMatches[10] == "<" || arrMatches[10] == "&lt;") {
+					
+					/* {{name|<|if|then|else}} */
+					string = (parseFloat(mailmerge.split(card, arrMatches[9]).replace(",",".")) < parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					return mailmerge.substitute(string, card);
+					
+				}
+				
+				if(arrMatches[10] == "<=" || arrMatches[10] == "&lt;=") {
+					
+					/* {{name|<=|if|then|else}} */
+					string = (parseFloat(mailmerge.split(card, arrMatches[9]).replace(",",".")) <= parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					return mailmerge.substitute(string, card);
+					
+				}
+				
+			}
+			
+		}
+		
 		if(mailmerge.prefs.source == "AddressBook" && object) {
 			
 			var card = object;
@@ -955,6 +1120,62 @@ var mailmerge = {
 		
 		string = string.replace(arrMatches[0], "");
 		return mailmerge.substitute(string, object);
+		
+	},
+	
+	split: function(card, string) {
+		
+		string = string.split("#");
+		switch(string[0]) {
+			
+			case "adr":
+			case "email":
+			case "impp":
+			case "tel":
+			case "url":
+				
+				var object = card[string[0]].filter(function(element) { return (typeof string[1] != "undefined") ? (string[1].toLowerCase() == element[1][0].toLowerCase()) : true; });
+				return (object[0]) ? object[0][0] : "";
+				
+			case "adrpostoffice":
+				
+				var object = card["adr"].filter(function(element) { return (typeof string[1] != "undefined") ? (string[1].toLowerCase() == element[1][0].toLowerCase()) : true; });
+				return (object[0]) ? object[0][0][0] : "";
+				
+			case "adrextended":
+				
+				var object = card["adr"].filter(function(element) { return (typeof string[1] != "undefined") ? (string[1].toLowerCase() == element[1][0].toLowerCase()) : true; });
+				return (object[0]) ? object[0][0][1] : "";
+				
+			case "adrstreet":
+				
+				var object = card["adr"].filter(function(element) { return (typeof string[1] != "undefined") ? (string[1].toLowerCase() == element[1][0].toLowerCase()) : true; });
+				return (object[0]) ? object[0][0][2] : "";
+				
+			case "adrlocality":
+				
+				var object = card["adr"].filter(function(element) { return (typeof string[1] != "undefined") ? (string[1].toLowerCase() == element[1][0].toLowerCase()) : true; });
+				return (object[0]) ? object[0][0][3] : "";
+				
+			case "adrregion":
+				
+				var object = card["adr"].filter(function(element) { return (typeof string[1] != "undefined") ? (string[1].toLowerCase() == element[1][0].toLowerCase()) : true; });
+				return (object[0]) ? object[0][0][4] : "";
+				
+			case "adrpostalcode":
+				
+				var object = card["adr"].filter(function(element) { return (typeof string[1] != "undefined") ? (string[1].toLowerCase() == element[1][0].toLowerCase()) : true; });
+				return (object[0]) ? object[0][0][5] : "";
+				
+			case "adrcountry":
+				
+				var object = card["adr"].filter(function(element) { return (typeof string[1] != "undefined") ? (string[1].toLowerCase() == element[1][0].toLowerCase()) : true; });
+				return (object[0]) ? object[0][0][6] : "";
+				
+			default:
+				return (card[string[0]] || "");
+			
+		}
 		
 	},
 	

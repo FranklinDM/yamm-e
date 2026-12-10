@@ -46,6 +46,25 @@
 		
 	</groupbox>
 	
+	<groupbox id="mailmerge-cardbook">
+		
+		<caption label="&mailmerge.dialog.cardbook;" />
+		
+		<grid>
+			<columns>
+				<column style="width: 150px;" />
+				<column style="width: 250px;" />
+			</columns>
+			<rows>
+				<row>
+					<label control="mailmerge-cardbook-cardbook" value="&mailmerge.dialog.cardbook.cardbook;" />
+					<menulist id="mailmerge-cardbook-cardbook" />
+				</row>
+			</rows>
+		</grid>
+		
+	</groupbox>
+	
 	<groupbox id="mailmerge-addressbook">
 		
 		<caption label="&mailmerge.dialog.addressbook;" />

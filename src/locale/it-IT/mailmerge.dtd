@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "Modalità di Consegnare:">
 <!ENTITY mailmerge.dialog.message.attachments "Allegati:">
 
+<!ENTITY mailmerge.dialog.cardbook "Cardbook">
+<!ENTITY mailmerge.dialog.cardbook.cardbook "Rubrica">
+
 <!ENTITY mailmerge.dialog.addressbook "Rubrica">
 <!ENTITY mailmerge.dialog.addressbook.addressbook "Rubrica">
 

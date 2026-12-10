@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "Kézbesítési Mód:">
 <!ENTITY mailmerge.dialog.message.attachments "Mellékletek:">
 
+<!ENTITY mailmerge.dialog.cardbook "Cardbook">
+<!ENTITY mailmerge.dialog.cardbook.cardbook "Címjegyzék">
+
 <!ENTITY mailmerge.dialog.addressbook "Címjegyzék">
 <!ENTITY mailmerge.dialog.addressbook.addressbook "Címjegyzék">
 

@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "配信モード:">
 <!ENTITY mailmerge.dialog.message.attachments "添付:">
 
+<!ENTITY mailmerge.dialog.cardbook "Cardbook">
+<!ENTITY mailmerge.dialog.cardbook.cardbook "アドレス帳">
+
 <!ENTITY mailmerge.dialog.addressbook "アドレス帳">
 <!ENTITY mailmerge.dialog.addressbook.addressbook "アドレス帳">
 

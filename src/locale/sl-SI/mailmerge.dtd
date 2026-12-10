@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "Način Dostave:">
 <!ENTITY mailmerge.dialog.message.attachments "Priponke:">
 
+<!ENTITY mailmerge.dialog.cardbook "Cardbook">
+<!ENTITY mailmerge.dialog.cardbook.cardbook "Imenik">
+
 <!ENTITY mailmerge.dialog.addressbook "Imenik">
 <!ENTITY mailmerge.dialog.addressbook.addressbook "Imenik">
 
