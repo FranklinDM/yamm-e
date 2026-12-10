@@ -5,12 +5,28 @@
 	
 	<em:id>mailmerge@example.net</em:id>
 	<em:name>Mail Merge</em:name>
-	<em:version>4.9.1</em:version>
+	<em:version>4.10.0</em:version>
 	<em:description>Mass Mail and Personal Mail</em:description>
 	<em:creator>Alexander Bergmann</em:creator>
 	<em:type>2</em:type>
 	
 	<em:optionsURL>chrome://mailmerge/content/options.xul</em:optionsURL>
+	
+	<em:translator>Lukáš Tyrychtr (cs-CZ)</em:translator>
+	<em:translator>Carl Friis-Hansen (da-DK)</em:translator>
+	<em:translator>Alexander Bergmann (de-DE)</em:translator>
+	<em:translator>Alexander Bergmann (en-US)</em:translator>
+	<em:translator>Felipe Varela (es-ES)</em:translator>
+	<em:translator>Estelle Laymand (fr-FR)</em:translator>
+	<em:translator>Gyuris Gellért (hu-HU)</em:translator>
+	<em:translator>Stefano Galoppo (it-IT)</em:translator>
+	<em:translator></em:translator>
+	<em:translator>Werner E. Korpershoek (nl-NL)</em:translator>
+	<em:translator>Krzysztof Tomasz Kowalik (pl-PL)</em:translator>
+	<em:translator>Felipe Varela (pt-PT)</em:translator>
+	<em:translator>Alexander Yavorsky (ru-RU)</em:translator>
+	<em:translator>Peter Klofutar (sl-SI)</em:translator>
+	<em:translator>Rengim Özokutgen (tr-TR)</em:translator>
 	
 	<em:targetApplication>
 	<Description>

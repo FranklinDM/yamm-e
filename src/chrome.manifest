@@ -4,6 +4,7 @@ overlay chrome://messenger/content/messengercompose/messengercompose.xul chrome:
 overlay chrome://messenger/content/messengercompose/messengercompose.xul chrome://mailmerge/content/overlay-sm.xul application={92650c4d-4b8e-4d2a-b7eb-24ecf4f6b63a}
 
 locale mailmerge cs-CZ locale/cs-CZ/
+locale mailmerge da-DK locale/da-DK/
 locale mailmerge de-DE locale/de-DE/
 locale mailmerge en-US locale/en-US/
 locale mailmerge es-ES locale/es-ES/
@@ -16,3 +17,4 @@ locale mailmerge pl-PL locale/pl-PL/
 locale mailmerge pt-PT locale/pt-PT/
 locale mailmerge ru-RU locale/ru-RU/
 locale mailmerge sl-SI locale/sl-SI/
+locale mailmerge tr-TR locale/tr-TR/

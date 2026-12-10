@@ -546,6 +546,23 @@ var mailmerge = {
 		at = mailmerge.substitute(at, object);
 		/* at end */
 		
+		/* customheaders start */
+		var customheaders = [];
+		try {
+			
+			/* Thunderbird */
+			var header = Services.prefs.getCharPref("mail.compose.other.header").split(",");
+			for(var i = 0; i < header.length; i++) {
+				
+				if(gMsgCompose.compFields.hasHeader(header[i])) {
+					customheaders.push({ name: header[i], value: mailmerge.substitute(gMsgCompose.compFields.getHeader(header[i]), object) });
+				}
+				
+			}
+			
+		} catch(e) {}
+		/* customheaders end */
+		
 		/* pause start */
 		var pause = mailmerge.prefs.pause;
 		pause = mailmerge.substitute(pause, object);
@@ -555,11 +572,11 @@ var mailmerge = {
 		pause = (pause[0] == "") ? 50 : Math.floor(Math.random() * ((pause[1] || pause[0]) - pause[0] + 1) + pause[0]) * 1000;
 		/* pause end */
 		
-		window.setTimeout(function() { mailmerge.send(from, to, cc, bcc, reply, subject, body, attachments, at); }, pause);
+		window.setTimeout(function() { mailmerge.send(from, to, cc, bcc, reply, subject, body, attachments, at, customheaders); }, pause);
 		
 	},
 	
-	send: function(from, to, cc, bcc, reply, subject, body, attachments, at) {
+	send: function(from, to, cc, bcc, reply, subject, body, attachments, at, customheaders) {
 		
 		/* update start */
 		mailmerge.update();
@@ -606,23 +623,18 @@ var mailmerge = {
 		compFields.securityInfo = gMsgCompose.compFields.securityInfo;
 		/* compfields end */
 		
-		/* otherrandomheaders start */
+		/* customheaders start */
 		try {
 			
 			/* Thunderbird */
-			var headers = Services.prefs.getCharPref("mail.compose.other.header").split(",");
-			for(var i = 0; i < headers.length; i++) {
+			for(var i = 0; i < customheaders.length; i++) {
 				
-				var header = headers[i];
-				
-				if(gMsgCompose.compFields.hasHeader(header)) {
-					compFields.setHeader(header, gMsgCompose.compFields.getHeader(header));
-				}
+				compFields.setHeader(customheaders[i].name, customheaders[i].value);
 				
 			}
 			
 		} catch(e) {}
-		/* otherrandomheaders end */
+		/* customheaders end */
 		
 		/* sendlater start */
 		if(mailmerge.prefs.delivermode == "SaveAsDraft" && window.opener.Sendlater3Util && at) {
@@ -1215,6 +1227,13 @@ var mailmerge = {
 				var object = (card[string[0]] || "");
 				object = object.filter(function(element) { return (string[1]) ? (element.split(":")[0].toUpperCase() == string[1].toUpperCase()) : true; });
 				return (object[string[2]]) ? object[string[2]].split(":")[1] : "";
+				
+			case "photo":
+			case "logo":
+			case "sound":
+				
+				var object = (card[string[0]] || "");
+				return (card[string[0]].localURI || "");
 				
 			default:
 				return (card[string[0]] || "");
