@@ -20,11 +20,11 @@
 		<grid>
 			<columns>
 				<column style="width: 125px;" />
-				<column style="width: 225px;" />
+				<column style="width: 250px;" />
 			</columns>
 			<rows>
 				<row>
-					<label control="mailmerge-source" value="" />
+					<label control="mailmerge-source" value="Source:" />
 					<menulist id="mailmerge-source" oncommand="mailmergeDialog.source()" />
 				</row>
 				<row>
@@ -44,19 +44,19 @@
 		
 	</groupbox>
 	
-	<groupbox id="mailmerge-file">
+	<groupbox id="mailmerge-csv">
 		
-		<caption label="File" />
+		<caption label="CSV" />
 		
 		<grid>
 			<columns>
 				<column style="width: 125px;" />
-				<column style="width: 225px;" />
+				<column style="width: 250px;" />
 			</columns>
 			<rows>
 				<row>
-					<button label="Browse" oncommand="mailmergeDialog.browse()" />
-					<textbox id="mailmerge-filename" />
+					<label control="mailmerge-file" value="File:" />
+					<hbox><textbox id="mailmerge-file" style="width: 150px;" /><button label="Browse" oncommand="mailmergeDialog.browse()" flex="1" /></hbox>
 				</row>
 				<row>
 					<label control="mailmerge-characterset" value="Character Set:" />
@@ -82,7 +82,7 @@
 		<grid>
 			<columns>
 				<column style="width: 125px;" />
-				<column style="width: 225px;" />
+				<column style="width: 250px;" />
 			</columns>
 			<rows>
 				<row>

@@ -1,4 +1,4 @@
-var gMsgCompose = window.opener.gMsgCompose;
+var gMsgCompose;
 
 var gProgressListener = {
 	
@@ -53,7 +53,7 @@ var mailmergeCompose = {
 	delivermode: null,
 	format: null,
 	attachments: null,
-	filename: null,
+	file: null,
 	characterset: null,
 	fielddelimiter: null,
 	textdelimiter: null,
@@ -72,13 +72,18 @@ var mailmergeCompose = {
 		
 		mailmergeCompose.prefs();
 		
+		/* gMsgCompose start */
+		gMsgCompose = window.opener.gMsgCompose;
+		gMsgCompose.checkAndPopulateRecipients(true, false, {});
+		/* gMsgCompose end */
+		
 		/* dialog start */
 		var dialog = "";
 		dialog += "source: " + mailmergeCompose.source + "\n";
 		dialog += "delivermode: " + mailmergeCompose.delivermode + "\n";
 		dialog += "format: " + mailmergeCompose.format + "\n";
 		dialog += "attachments: " + mailmergeCompose.attachments + "\n";
-		dialog += "filename: " + mailmergeCompose.filename + "\n";
+		dialog += "file: " + mailmergeCompose.file + "\n";
 		dialog += "characterset: " + mailmergeCompose.characterset + "\n";
 		dialog += "fielddelimiter: " + mailmergeCompose.fielddelimiter + "\n";
 		dialog += "textdelimiter: " + mailmergeCompose.textdelimiter + "\n";
@@ -227,7 +232,7 @@ var mailmergeCompose = {
 			var file = "";
 			
 			var localFile = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsILocalFile);
-			localFile.initWithPath(mailmergeCompose.filename);
+			localFile.initWithPath(mailmergeCompose.file);
 			
 			var fileInputStream = Components.classes["@mozilla.org/network/file-input-stream;1"].createInstance(Components.interfaces.nsIFileInputStream);
 			fileInputStream.init(localFile, -1, 0, 0);
@@ -253,7 +258,7 @@ var mailmergeCompose = {
 		/* file end */
 		
 		mailmergeCompose.dump("Mail Merge: File" + "\n" + file);
-		file = mailmergeCompose.file(file, mailmergeCompose.fielddelimiter, mailmergeCompose.textdelimiter);
+		file = mailmergeCompose.array(file, mailmergeCompose.fielddelimiter, mailmergeCompose.textdelimiter);
 		
 		/* array start */
 		for(var row = 1; row < file.length; row++) {
@@ -787,7 +792,7 @@ var mailmergeCompose = {
 		
 	},
 	
-	file: function(string, fielddelimiter, textdelimiter) {
+	array: function(string, fielddelimiter, textdelimiter) {
 		
 		/*
 			Thanks to Ben Nadel
@@ -842,7 +847,7 @@ var mailmergeCompose = {
 		mailmergeCompose.delivermode = prefs.getCharPref("delivermode");
 		mailmergeCompose.format = prefs.getCharPref("format");
 		mailmergeCompose.attachments = prefs.getCharPref("attachments");
-		mailmergeCompose.filename = prefs.getCharPref("filename");
+		mailmergeCompose.file = prefs.getCharPref("file");
 		mailmergeCompose.characterset = prefs.getCharPref("characterset");
 		mailmergeCompose.fielddelimiter = prefs.getCharPref("fielddelimiter");
 		mailmergeCompose.textdelimiter = prefs.getCharPref("textdelimiter");

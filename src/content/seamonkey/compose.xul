@@ -41,14 +41,12 @@
 	<grid>
 		<columns>
 			<column style="width: 100px;" />
-			<column style="width: 350px;" />
-			<column style="width: 50px;" />
+			<column style="width: 400px;" />
 		</columns>
 		<rows>
 			<row>
 				<label value="Progress:" style="text-align: right;" />
-				<progressmeter id="mailmerge-progressmeter" max="1000" />
-				<label id="mailmerge-progress" value="" style="text-align: right;" />
+				<hbox><progressmeter id="mailmerge-progressmeter" max="1000" style="width: 350px;" /><label id="mailmerge-progress" value="" style="text-align: right;" /></hbox>
 			</row>
 			<row>
 				<label value="Status:" style="text-align: right;" />

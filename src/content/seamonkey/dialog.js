@@ -37,7 +37,7 @@ var mailmergeDialog = {
 		document.getElementById("mailmerge-delivermode").value = prefs.getCharPref("delivermode");
 		document.getElementById("mailmerge-format").value = prefs.getCharPref("format");
 		document.getElementById("mailmerge-attachments").value = prefs.getCharPref("attachments");
-		document.getElementById("mailmerge-filename").value = prefs.getCharPref("filename");
+		document.getElementById("mailmerge-file").value = prefs.getCharPref("file");
 		document.getElementById("mailmerge-characterset").value = prefs.getCharPref("characterset");
 		document.getElementById("mailmerge-fielddelimiter").value = prefs.getCharPref("fielddelimiter");
 		document.getElementById("mailmerge-textdelimiter").value = prefs.getCharPref("textdelimiter");
@@ -58,7 +58,7 @@ var mailmergeDialog = {
 		prefs.setCharPref("delivermode", document.getElementById("mailmerge-delivermode").value);
 		prefs.setCharPref("format", document.getElementById("mailmerge-format").value);
 		prefs.setCharPref("attachments", document.getElementById("mailmerge-attachments").value);
-		prefs.setCharPref("filename", document.getElementById("mailmerge-filename").value);
+		prefs.setCharPref("file", document.getElementById("mailmerge-file").value);
 		prefs.setCharPref("characterset", document.getElementById("mailmerge-characterset").value);
 		prefs.setCharPref("fielddelimiter", document.getElementById("mailmerge-fielddelimiter").value);
 		prefs.setCharPref("textdelimiter", document.getElementById("mailmerge-textdelimiter").value);
@@ -85,14 +85,14 @@ var mailmergeDialog = {
 		filePicker.appendFilter("*", "*.*");
 		
 		if(filePicker.show() == Components.interfaces.nsIFilePicker.returnOK) {
-			document.getElementById("mailmerge-filename").value = filePicker.file.path;
+			document.getElementById("mailmerge-file").value = filePicker.file.path;
 		}
 		
 	},
 	
 	source: function() {
 		
-		document.getElementById("mailmerge-file").hidden = !(document.getElementById("mailmerge-source").value == "CSV");
+		document.getElementById("mailmerge-csv").hidden = !(document.getElementById("mailmerge-source").value == "CSV");
 		window.sizeToContent();
 		
 	}
