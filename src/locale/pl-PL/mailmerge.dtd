@@ -44,7 +44,6 @@
 <!ENTITY mailmerge.options.options "Opcje">
 <!ENTITY mailmerge.options.options.recipientsreminder "Przypomnienie o odbiorcach:">
 <!ENTITY mailmerge.options.options.variablesreminder "Przypomnienie o zmiennych:">
-<!ENTITY mailmerge.options.options.uselegacysyntax "Legacy Variable Syntax:">
 
 <!ENTITY mailmerge.overlay.sendnow "Wyślij teraz">
 <!ENTITY mailmerge.overlay.sendlater "Wyślij później">

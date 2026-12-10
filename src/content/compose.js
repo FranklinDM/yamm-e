@@ -4,7 +4,6 @@ Components.utils.import("chrome://mailmerge/content/modules/Syntax.jsm");
 Components.utils.import(
   "chrome://mailmerge/content/modules/CardbookFields.jsm",
 );
-Components.utils.import("chrome://mailmerge/content/modules/SyntaxLegacy.jsm");
 Components.utils.import("chrome://mailmerge/content/modules/Sources.jsm");
 Components.utils.import("chrome://mailmerge/content/modules/Sender.jsm");
 
@@ -73,7 +72,6 @@ var mailmerge = {
     dialog += "every: " + mailmerge.prefs.every + "\n";
     dialog += "connections: " + mailmerge.prefs.connections + "\n";
     dialog += "debug: " + mailmerge.prefs.debug + "\n";
-    dialog += "useLegacySyntax: " + mailmerge.prefs.useLegacySyntax + "\n";
     mailmerge.debug("Mail Merge: Dialog" + "\n" + dialog);
     /* dialog end */
 
@@ -161,7 +159,6 @@ var mailmerge = {
     mailmerge.prefs.every = prefs.getCharPref("every");
     mailmerge.prefs.connections = prefs.getIntPref("connections");
     mailmerge.prefs.debug = prefs.getBoolPref("debug");
-    mailmerge.prefs.useLegacySyntax = prefs.getBoolPref("useLegacySyntax");
 
     try {
       /* Thunderbird 52 */
@@ -259,44 +256,22 @@ var mailmerge = {
   },
 
   substitute: function (string, object) {
-    if (mailmerge.prefs.useLegacySyntax) {
-      return substituteLegacy(string, object, mailmerge.prefs.source, {
-        split: splitCardbookField,
-      });
-    }
-
-    return mailmerge.substituteNew(string, object);
-  },
-
-  hasVariables: function (string) {
-    if (mailmerge.prefs.useLegacySyntax) {
-      return string.includes("{{") && string.includes("}}");
-    }
-
-    return mailmergeSyntax.hasSyntax(string);
-  },
-
-  protect: function (string) {
-    if (mailmerge.prefs.useLegacySyntax) {
-      return string;
-    }
-
-    return mailmergeSyntax.protect(string);
-  },
-
-  unprotectAll: function (list) {
-    if (mailmerge.prefs.useLegacySyntax) {
-      return list;
-    }
-
-    return mailmergeSyntax.unprotectAll(list);
-  },
-
-  substituteNew: function (string, object) {
     return mailmergeSyntax.substitute(string, object, mailmerge.prefs.source, {
       split: splitCardbookField,
       fileRows: mailmerge.fileRows,
     });
+  },
+
+  hasVariables: function (string) {
+    return mailmergeSyntax.hasSyntax(string);
+  },
+
+  protect: function (string) {
+    return mailmergeSyntax.protect(string);
+  },
+
+  unprotectAll: function (list) {
+    return mailmergeSyntax.unprotectAll(list);
   },
 
   error: function (string) {

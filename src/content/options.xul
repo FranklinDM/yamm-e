@@ -39,12 +39,6 @@
                         value="&mailmerge.options.options.variablesreminder;" />
                     <checkbox id="mailmerge-options-variablesreminder" />
                 </row>
-                <row>
-                    <label
-                        control="mailmerge-options-uselegacysyntax"
-                        value="&mailmerge.options.options.uselegacysyntax;" />
-                    <checkbox id="mailmerge-options-uselegacysyntax" />
-                </row>
             </rows>
         </grid>
     </groupbox>

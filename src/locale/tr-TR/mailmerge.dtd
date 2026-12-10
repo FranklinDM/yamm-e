@@ -44,7 +44,6 @@
 <!ENTITY mailmerge.options.options "Seçenekler">
 <!ENTITY mailmerge.options.options.recipientsreminder "Alıcılar için hatırlatıcı:">
 <!ENTITY mailmerge.options.options.variablesreminder "Değişken hatırlatıcı:">
-<!ENTITY mailmerge.options.options.uselegacysyntax "Legacy Variable Syntax:">
 
 <!ENTITY mailmerge.overlay.sendnow "Şimdi gönder">
 <!ENTITY mailmerge.overlay.sendlater "Daha sonra gönder">

@@ -44,7 +44,6 @@
 <!ENTITY mailmerge.options.options "Beállítások">
 <!ENTITY mailmerge.options.options.recipientsreminder "Emlékeztető a címzettekre:">
 <!ENTITY mailmerge.options.options.variablesreminder "Emlékeztető a változókra:">
-<!ENTITY mailmerge.options.options.uselegacysyntax "Legacy Variable Syntax:">
 
 <!ENTITY mailmerge.overlay.sendnow "Küldés azonnal">
 <!ENTITY mailmerge.overlay.sendlater "Küldés később">

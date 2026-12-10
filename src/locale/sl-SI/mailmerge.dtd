@@ -44,7 +44,6 @@
 <!ENTITY mailmerge.options.options "Možnosti">
 <!ENTITY mailmerge.options.options.recipientsreminder "Opomnik za prejemnike:">
 <!ENTITY mailmerge.options.options.variablesreminder "Opomnik za spremenljivke:">
-<!ENTITY mailmerge.options.options.uselegacysyntax "Legacy Variable Syntax:">
 
 <!ENTITY mailmerge.overlay.sendnow "Pošlji zdaj">
 <!ENTITY mailmerge.overlay.sendlater "Pošlji kasneje">

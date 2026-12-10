@@ -36,7 +36,7 @@ Mail merge solves these by creating an individual message per recipient from a d
 ### CSV
 
 1. Create a new message ("File → New → Message").
-2. Add variable(s) to To, e.g. `{{Email}}` or `{{FirstName}} {{LastName}} <{{Email}}>`.
+2. Add variable(s) to To, e.g. `{Email}` or `{FirstName} {LastName} <{Email}>`.
 3. Add recipients to Cc / Bcc (optional, variables supported).
 4. Add Subject and Body (variables supported).
 5. Add attachments (optional).
@@ -49,11 +49,9 @@ Mail merge solves these by creating an individual message per recipient from a d
 
 The draft message is saved as a template in the current account. Each recipient gets a new message in the Outbox ("Local Folders → Outbox"). Deliver with "File → Send Unsent Messages".
 
-## Variable syntax
+## Variables
 
-Two syntaxes exist, selected by `extensions.mailmerge.useLegacySyntax` (default `true`, also in the extension preferences).
-
-### Svelte-like syntax
+Svelte-like syntax.
 
 | Syntax                                                  | Description                              |
 | ------------------------------------------------------- | ---------------------------------------- |
@@ -68,33 +66,15 @@ Expressions: string and number literals, `== != === !== > >= < <= && || ! ?: + -
 
 Helpers: `number(x)`; CSV `sum avg min max count(start, end, row)`; CardBook `adr email impp tel url adrstreet …(type, index)` and `others(name, index)`.
 
-Legacy `{{name|*|if|then|else}}` becomes `{name.includes('if') ? 'then' : 'else'}`, `{{adr#home#1}}` becomes `{adr('home', 1)}`.
-
-### Legacy syntax
-
-## Variables
-
-| Syntax                         | Description                                                |
-| ------------------------------ | ---------------------------------------------------------- |
-| `{{name}}`                     | Replaced by value of field `name`.                         |
-| `{{name\|if\|then}}`           | If `name` equals `if`, replaced by `then`.                 |
-| `{{name\|if\|then\|else}}`     | If `name` equals `if`, replaced by `then`, else by `else`. |
-| `{{name\|*\|if\|then\|else}}`  | Contains (regular expression).                             |
-| `{{name\|^\|if\|then\|else}}`  | Begins with (regular expression).                          |
-| `{{name\|$\|if\|then\|else}}`  | Ends with (regular expression).                            |
-| `{{name\|==\|if\|then\|else}}` | Equal to (number).                                         |
-| `{{name\|>\|if\|then\|else}}`  | Greater than (number).                                     |
-| `{{name\|>=\|if\|then\|else}}` | Greater than or equal to (number).                         |
-| `{{name\|<\|if\|then\|else}}`  | Less than (number).                                        |
-| `{{name\|<=\|if\|then\|else}}` | Less than or equal to (number).                            |
-
-### Nested variables
-
-Variables can be nested. To create messages only for premium customers, put this in To:
+Examples:
 
 ```
-{{Premium|x|{{Email}}}}
+{Premium == 'x' ? Email : ''}
+{Name.startsWith('Dr') ? 'Dear Doctor' : 'Hello'}
+{adr('home', 1)}
 ```
+
+Recipient fields: prefer single quotes inside braces.
 
 ### Pause
 
@@ -102,7 +82,7 @@ Supports fixed pauses, random pauses and variables:
 
 - Fixed: `10` (10 seconds)
 - Random: `10-60` (between 10 and 60 seconds)
-- Variable: `{{Pause}}`
+- Variable: `{Pause}`
 
 ## Data sources
 
@@ -130,22 +110,22 @@ Address parts:
 
 `adr`, `adrpostoffice`, `adrextended`, `adrstreet`, `adrlocality`, `adrregion`, `adrpostalcode`, `adrcountry`
 
-Types: use the "Code" of a type configured in CardBook preferences as first parameter for `adr`, `email`, `impp`, `tel` and `url`:
+Types: use the "Code" of a type configured in CardBook preferences as first argument for `adr`, `email`, `impp`, `tel` and `url`:
 
 ```
-{{adr#home}} {{email#work}} {{impp#home}} {{tel#cell}} {{url#work}}
+{adr('home')} {email('work')} {impp('home')} {tel('cell')} {url('work')}
 ```
 
-With multiple entries, add a number as second parameter:
+With multiple entries, add an index as second argument:
 
 ```
-{{url#home#0}} {{url#home#1}} {{url#home#2}}
+{url('home', 0)} {url('home', 1)} {url('home', 2)}
 ```
 
 Custom fields: use the "Field Name" configured in CardBook preferences:
 
 ```
-{{others#X-CUSTOM1}} {{others#X-CUSTOM2}}
+{others('X-CUSTOM1')} {others('X-CUSTOM2')}
 ```
 
 ### CSV
@@ -171,10 +151,10 @@ Supported character sets: any supported by Thunderbird, e.g. `UTF-8`, `Windows-1
 Attachments can be added in the Mail Merge dialog, variables supported:
 
 ```
-{{Attachment}}
-C:\{{Attachment}}
-C:\PDF\{{Attachment}}
-C:\PDF\{{Attachment}},C:\PDF\{{FirstName}}-{{LastName}}.pdf
+{Attachment}
+C:\{Attachment}
+C:\PDF\{Attachment}
+C:\PDF\{Attachment},C:\PDF\{FirstName}-{LastName}.pdf
 ```
 
 ## Batch
@@ -186,7 +166,7 @@ C:\PDF\{{Attachment}},C:\PDF\{{FirstName}}-{{LastName}}.pdf
 ## Tips
 
 - **Line breaks**: the editor is HTML-based. Use `<br>`.
-- **Links and images**: use "Insert → HTML", e.g. `<a href="{{link}}">` or `<img src="{{image}}">`.
+- **Links and images**: use "Insert → HTML", e.g. `<a href="{link}">` or `<img src="{image}">`.
 
 ## Preferences
 

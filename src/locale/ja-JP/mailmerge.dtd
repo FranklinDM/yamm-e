@@ -44,7 +44,6 @@
 <!ENTITY mailmerge.options.options "オプション">
 <!ENTITY mailmerge.options.options.recipientsreminder "注意！(宛先):">
 <!ENTITY mailmerge.options.options.variablesreminder "注意！(変数):">
-<!ENTITY mailmerge.options.options.uselegacysyntax "Legacy Variable Syntax:">
 
 <!ENTITY mailmerge.overlay.sendnow "今すぐ送信">
 <!ENTITY mailmerge.overlay.sendlater "後で送信">

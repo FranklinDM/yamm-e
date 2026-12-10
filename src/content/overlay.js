@@ -282,35 +282,15 @@ var mailmerge = {
 
     var prefs = Services.prefs.getBranch("extensions.mailmerge.");
     if (prefs.getBoolPref("variablesreminder")) {
-      //var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}])", "g");
-      //var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
-      //var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
-      //var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
-      var objPattern = new RegExp(
-        "(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^{}]*)[}][}])",
-        "g",
-      );
-
-      var arrMatches;
-      if (prefs.getBoolPref("useLegacySyntax")) {
-        arrMatches =
-          objPattern.exec(gMsgCompose.compFields.to) ||
-          objPattern.exec(gMsgCompose.compFields.cc) ||
-          objPattern.exec(gMsgCompose.compFields.bcc) ||
-          objPattern.exec(gMsgCompose.compFields.replyTo) ||
-          objPattern.exec(gMsgCompose.compFields.subject) ||
-          objPattern.exec(gMsgCompose.editor.outputToString("text/html", 4));
-      } else {
-        arrMatches =
-          mailmergeSyntax.hasSyntax(gMsgCompose.compFields.to) ||
-          mailmergeSyntax.hasSyntax(gMsgCompose.compFields.cc) ||
-          mailmergeSyntax.hasSyntax(gMsgCompose.compFields.bcc) ||
-          mailmergeSyntax.hasSyntax(gMsgCompose.compFields.replyTo) ||
-          mailmergeSyntax.hasSyntax(gMsgCompose.compFields.subject) ||
-          mailmergeSyntax.hasSyntax(
-            gMsgCompose.editor.outputToString("text/html", 4),
-          );
-      }
+      var arrMatches =
+        mailmergeSyntax.hasSyntax(gMsgCompose.compFields.to) ||
+        mailmergeSyntax.hasSyntax(gMsgCompose.compFields.cc) ||
+        mailmergeSyntax.hasSyntax(gMsgCompose.compFields.bcc) ||
+        mailmergeSyntax.hasSyntax(gMsgCompose.compFields.replyTo) ||
+        mailmergeSyntax.hasSyntax(gMsgCompose.compFields.subject) ||
+        mailmergeSyntax.hasSyntax(
+          gMsgCompose.editor.outputToString("text/html", 4),
+        );
       if (arrMatches) {
         var bundle = document.getElementById("mailmerge-stringbundle");
         var flags =
