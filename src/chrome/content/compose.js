@@ -28,9 +28,134 @@ var mailmergeCompose = {
 			
 			if(to[i] == "") { continue; }
 			
+			//var objPattern = new RegExp("([{][{]([^{}]*)[}][}])", "g");
+			var objPattern = new RegExp("(?:[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[}][}])", "g");
+			
 			/* subject start */
 			var subject = gMsgCompose.compFields.subject;
 			/* subject end */
+			
+			/* replace subject start */
+			var tmp = subject;
+			var arrData = [[]], arrMatches = [];
+			while(arrMatches = objPattern.exec(subject)) {
+				
+				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+				while(addressbooks.hasMoreElements()) {
+					
+					var objPattern2 = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
+					var arrMatches2 = objPattern2.exec(to[i]);
+					
+					if(arrMatches2[2]) {
+						
+						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
+						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[2], false);
+						
+						if(card && arrMatches[1] && arrMatches[2] == card.getProperty(arrMatches[1], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[3]);
+							break;
+						}
+						
+						if(card && arrMatches[1] && arrMatches[2] != card.getProperty(arrMatches[1], "")) {
+							tmp = tmp.replace(arrMatches[0], "");
+							break;
+						}
+						
+						if(card && arrMatches[4]) {
+							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[4], ""));
+							break;
+						}
+						
+					}
+					
+					if(arrMatches2[3]) {
+						
+						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
+						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[3], false);
+						
+						if(card && arrMatches[1] && arrMatches[2] == card.getProperty(arrMatches[1], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[3]);
+							break;
+						}
+						
+						if(card && arrMatches[1] && arrMatches[2] != card.getProperty(arrMatches[1], "")) {
+							tmp = tmp.replace(arrMatches[0], "");
+							break;
+						}
+						
+						if(card && arrMatches[4]) {
+							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[4], ""));
+							break;
+						}
+						
+					}
+					
+				}
+				
+			}
+			subject = tmp;
+			/* replace subject end */
+			
+			/* replace body start */
+			var tmp = editor;
+			var arrData = [[]], arrMatches = [];
+			while(arrMatches = objPattern.exec(editor)) {
+				
+				var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+				while(addressbooks.hasMoreElements()) {
+					
+					var objPattern2 = new RegExp("(?:(.*) <(.*)>|(.*))", "g");
+					var arrMatches2 = objPattern2.exec(to[i]);
+					
+					if(arrMatches2[2]) {
+						
+						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
+						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[2], false);
+						
+						if(card && arrMatches[1] && arrMatches[2] == card.getProperty(arrMatches[1], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[3]);
+							break;
+						}
+						
+						if(card && arrMatches[1] && arrMatches[2] != card.getProperty(arrMatches[1], "")) {
+							tmp = tmp.replace(arrMatches[0], "");
+							break;
+						}
+						
+						if(card && arrMatches[4]) {
+							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[4], ""));
+							break;
+						}
+						
+					}
+					
+					if(arrMatches2[3]) {
+						
+						var addressbook = addressbooks.getNext().QueryInterface(Components.interfaces.nsIAbDirectory);
+						var card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches2[3], false);
+						
+						if(card && arrMatches[1] && arrMatches[2] == card.getProperty(arrMatches[1], "")) {
+							tmp = tmp.replace(arrMatches[0], arrMatches[3]);
+							break;
+						}
+						
+						if(card && arrMatches[1] && arrMatches[2] != card.getProperty(arrMatches[1], "")) {
+							tmp = tmp.replace(arrMatches[0], "");
+							break;
+						}
+						
+						if(card && arrMatches[4]) {
+							tmp = tmp.replace(arrMatches[0], card.getProperty(arrMatches[4], ""));
+							break;
+						}
+						
+					}
+					
+				}
+				
+			}
+			GetCurrentEditor().rootElement.innerHTML = tmp;
+			/* replace body end */
 			
 			/* body, format start */
 			var body, format;
