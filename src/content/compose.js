@@ -68,6 +68,7 @@ var mailmerge = {
     dialog += "every: " + mailmerge.prefs.every + "\n";
     dialog += "connections: " + mailmerge.prefs.connections + "\n";
     dialog += "debug: " + mailmerge.prefs.debug + "\n";
+    dialog += "useLegacySyntax: " + mailmerge.prefs.useLegacySyntax + "\n";
     mailmerge.debug("Mail Merge: Dialog" + "\n" + dialog);
     /* dialog end */
 
@@ -155,6 +156,7 @@ var mailmerge = {
     mailmerge.prefs.every = prefs.getCharPref("every");
     mailmerge.prefs.connections = prefs.getIntPref("connections");
     mailmerge.prefs.debug = prefs.getBoolPref("debug");
+    mailmerge.prefs.useLegacySyntax = prefs.getBoolPref("useLegacySyntax");
 
     try {
       /* Thunderbird 52 */
@@ -1050,6 +1052,15 @@ var mailmerge = {
   },
 
   substitute: function (string, object) {
+    if (mailmerge.prefs.useLegacySyntax) {
+      return mailmerge.substituteLegacy(string, object);
+    }
+
+    /* new syntax parser goes here; falls back to legacy until implemented */
+    return mailmerge.substituteLegacy(string, object);
+  },
+
+  substituteLegacy: function (string, object) {
     //var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}])", "g");
     //var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
     //var objPattern = new RegExp("(?:[{][{]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}]|[{][{]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[|]([^|{}]*)[}][}])", "g");
@@ -1082,7 +1093,7 @@ var mailmerge = {
           arrMatches[0],
           mailmerge.split(card, arrMatches[1]),
         );
-        return mailmerge.substitute(string, card);
+        return mailmerge.substituteLegacy(string, card);
       }
 
       if (arrMatches[2]) {
@@ -1091,7 +1102,7 @@ var mailmerge = {
           mailmerge.split(card, arrMatches[2]) == arrMatches[3]
             ? string.replace(arrMatches[0], arrMatches[4])
             : string.replace(arrMatches[0], "");
-        return mailmerge.substitute(string, card);
+        return mailmerge.substituteLegacy(string, card);
       }
 
       if (arrMatches[5]) {
@@ -1100,7 +1111,7 @@ var mailmerge = {
           mailmerge.split(card, arrMatches[5]) == arrMatches[6]
             ? string.replace(arrMatches[0], arrMatches[7])
             : string.replace(arrMatches[0], arrMatches[8]);
-        return mailmerge.substitute(string, card);
+        return mailmerge.substituteLegacy(string, card);
       }
 
       if (arrMatches[9]) {
@@ -1109,7 +1120,7 @@ var mailmerge = {
           string = mailmerge.split(card, arrMatches[9]).match(arrMatches[11])
             ? string.replace(arrMatches[0], arrMatches[12])
             : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == "^") {
@@ -1119,7 +1130,7 @@ var mailmerge = {
             .match("^" + arrMatches[11])
             ? string.replace(arrMatches[0], arrMatches[12])
             : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == "$") {
@@ -1129,7 +1140,7 @@ var mailmerge = {
             .match(arrMatches[11] + "$")
             ? string.replace(arrMatches[0], arrMatches[12])
             : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
       }
 
@@ -1142,7 +1153,7 @@ var mailmerge = {
             ) == parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == ">" || arrMatches[10] == "&gt;") {
@@ -1152,7 +1163,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == ">=" || arrMatches[10] == "&gt;=") {
@@ -1163,7 +1174,7 @@ var mailmerge = {
             ) >= parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == "<" || arrMatches[10] == "&lt;") {
@@ -1173,7 +1184,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == "<=" || arrMatches[10] == "&lt;=") {
@@ -1184,7 +1195,7 @@ var mailmerge = {
             ) <= parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
       }
     }
@@ -1198,7 +1209,7 @@ var mailmerge = {
           arrMatches[0],
           card.getProperty(arrMatches[1], ""),
         );
-        return mailmerge.substitute(string, card);
+        return mailmerge.substituteLegacy(string, card);
       }
 
       if (arrMatches[2]) {
@@ -1207,7 +1218,7 @@ var mailmerge = {
           card.getProperty(arrMatches[2], "") == arrMatches[3]
             ? string.replace(arrMatches[0], arrMatches[4])
             : string.replace(arrMatches[0], "");
-        return mailmerge.substitute(string, card);
+        return mailmerge.substituteLegacy(string, card);
       }
 
       if (arrMatches[5]) {
@@ -1216,7 +1227,7 @@ var mailmerge = {
           card.getProperty(arrMatches[5], "") == arrMatches[6]
             ? string.replace(arrMatches[0], arrMatches[7])
             : string.replace(arrMatches[0], arrMatches[8]);
-        return mailmerge.substitute(string, card);
+        return mailmerge.substituteLegacy(string, card);
       }
 
       if (arrMatches[9]) {
@@ -1225,7 +1236,7 @@ var mailmerge = {
           string = card.getProperty(arrMatches[9], "").match(arrMatches[11])
             ? string.replace(arrMatches[0], arrMatches[12])
             : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == "^") {
@@ -1235,7 +1246,7 @@ var mailmerge = {
             .match("^" + arrMatches[11])
             ? string.replace(arrMatches[0], arrMatches[12])
             : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == "$") {
@@ -1245,7 +1256,7 @@ var mailmerge = {
             .match(arrMatches[11] + "$")
             ? string.replace(arrMatches[0], arrMatches[12])
             : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
       }
 
@@ -1257,7 +1268,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == ">" || arrMatches[10] == "&gt;") {
@@ -1267,7 +1278,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == ">=" || arrMatches[10] == "&gt;=") {
@@ -1277,7 +1288,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == "<" || arrMatches[10] == "&lt;") {
@@ -1287,7 +1298,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
 
         if (arrMatches[10] == "<=" || arrMatches[10] == "&lt;=") {
@@ -1297,7 +1308,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, card);
+          return mailmerge.substituteLegacy(string, card);
         }
       }
     }
@@ -1308,7 +1319,7 @@ var mailmerge = {
       if (arrMatches[1]) {
         /* {{name}} */
         string = string.replace(arrMatches[0], file[arrMatches[1]] || "");
-        return mailmerge.substitute(string, file);
+        return mailmerge.substituteLegacy(string, file);
       }
 
       if (arrMatches[2]) {
@@ -1317,7 +1328,7 @@ var mailmerge = {
           (file[arrMatches[2]] || "") == arrMatches[3]
             ? string.replace(arrMatches[0], arrMatches[4])
             : string.replace(arrMatches[0], "");
-        return mailmerge.substitute(string, file);
+        return mailmerge.substituteLegacy(string, file);
       }
 
       if (arrMatches[5]) {
@@ -1326,7 +1337,7 @@ var mailmerge = {
           (file[arrMatches[5]] || "") == arrMatches[6]
             ? string.replace(arrMatches[0], arrMatches[7])
             : string.replace(arrMatches[0], arrMatches[8]);
-        return mailmerge.substitute(string, file);
+        return mailmerge.substituteLegacy(string, file);
       }
 
       if (arrMatches[9]) {
@@ -1335,7 +1346,7 @@ var mailmerge = {
           string = (file[arrMatches[9]] || "").match(arrMatches[11])
             ? string.replace(arrMatches[0], arrMatches[12])
             : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, file);
+          return mailmerge.substituteLegacy(string, file);
         }
 
         if (arrMatches[10] == "^") {
@@ -1343,7 +1354,7 @@ var mailmerge = {
           string = (file[arrMatches[9]] || "").match("^" + arrMatches[11])
             ? string.replace(arrMatches[0], arrMatches[12])
             : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, file);
+          return mailmerge.substituteLegacy(string, file);
         }
 
         if (arrMatches[10] == "$") {
@@ -1351,7 +1362,7 @@ var mailmerge = {
           string = (file[arrMatches[9]] || "").match(arrMatches[11] + "$")
             ? string.replace(arrMatches[0], arrMatches[12])
             : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, file);
+          return mailmerge.substituteLegacy(string, file);
         }
       }
 
@@ -1363,7 +1374,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, file);
+          return mailmerge.substituteLegacy(string, file);
         }
 
         if (arrMatches[10] == ">" || arrMatches[10] == "&gt;") {
@@ -1373,7 +1384,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, file);
+          return mailmerge.substituteLegacy(string, file);
         }
 
         if (arrMatches[10] == ">=" || arrMatches[10] == "&gt;=") {
@@ -1383,7 +1394,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, file);
+          return mailmerge.substituteLegacy(string, file);
         }
 
         if (arrMatches[10] == "<" || arrMatches[10] == "&lt;") {
@@ -1393,7 +1404,7 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, file);
+          return mailmerge.substituteLegacy(string, file);
         }
 
         if (arrMatches[10] == "<=" || arrMatches[10] == "&lt;=") {
@@ -1403,13 +1414,13 @@ var mailmerge = {
             parseFloat(arrMatches[11].replace(",", "."))
               ? string.replace(arrMatches[0], arrMatches[12])
               : string.replace(arrMatches[0], arrMatches[13]);
-          return mailmerge.substitute(string, file);
+          return mailmerge.substituteLegacy(string, file);
         }
       }
     }
 
     string = string.replace(arrMatches[0], "");
-    return mailmerge.substitute(string, object);
+    return mailmerge.substituteLegacy(string, object);
   },
 
   split: function (card, string) {

@@ -18,3 +18,4 @@ pref("extensions.mailmerge.debug", false);
 pref("extensions.mailmerge.recipients", 1);
 pref("extensions.mailmerge.recipientsreminder", true);
 pref("extensions.mailmerge.variablesreminder", true);
+pref("extensions.mailmerge.useLegacySyntax", true);

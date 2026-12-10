@@ -44,6 +44,7 @@
 <!ENTITY mailmerge.options.options "Možnosti">
 <!ENTITY mailmerge.options.options.recipientsreminder "Připomenutí příjemců:">
 <!ENTITY mailmerge.options.options.variablesreminder "Připomenutí proměnných:">
+<!ENTITY mailmerge.options.options.uselegacysyntax "Legacy Variable Syntax:">
 
 <!ENTITY mailmerge.overlay.sendnow "Odeslat nyní">
 <!ENTITY mailmerge.overlay.sendlater "Odeslat později">

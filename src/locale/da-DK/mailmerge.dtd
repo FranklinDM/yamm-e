@@ -44,6 +44,7 @@
 <!ENTITY mailmerge.options.options "Valgmuligheder">
 <!ENTITY mailmerge.options.options.recipientsreminder "Modtagere påmindelse:">
 <!ENTITY mailmerge.options.options.variablesreminder "Variabler påmindelse:">
+<!ENTITY mailmerge.options.options.uselegacysyntax "Legacy Variable Syntax:">
 
 <!ENTITY mailmerge.overlay.sendnow "Send nu">
 <!ENTITY mailmerge.overlay.sendlater "Send senere">
