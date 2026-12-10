@@ -1,5 +1,14 @@
 var mailmergeOverlay = {
 	
+	action: null,
+	delivermode: null,
+	format: null,
+	filename: null,
+	characterset: null,
+	fielddelimiter: null,
+	textdelimiter: null,
+	start: null,
+	stop: null,
 	debug: null,
 	
 	mailmerge: function() {
@@ -13,10 +22,22 @@ var mailmergeOverlay = {
 			
 			mailmergeOverlay.prefs();
 			
-			if(prefs.getCharPref("action") == "massmail") {
+			var dialog = "";
+			dialog += "action: " + mailmergeOverlay.action + "\n";
+			dialog += "delivermode: " + mailmergeOverlay.delivermode + "\n";
+			dialog += "format: " + mailmergeOverlay.format + "\n";
+			dialog += "filename: " + mailmergeOverlay.filename + "\n";
+			dialog += "characterset: " + mailmergeOverlay.characterset + "\n";
+			dialog += "fielddelimiter: " + mailmergeOverlay.fielddelimiter + "\n";
+			dialog += "textdelimiter: " + mailmergeOverlay.textdelimiter + "\n";
+			dialog += "start: " + mailmergeOverlay.start + "\n";
+			dialog += "stop: " + mailmergeOverlay.stop + "\n";
+			mailmergeOverlay.dump("Mail Merge: Dialog" + "\n" + dialog);
+			
+			if(mailmergeOverlay.action == "massmail") {
 				mailmergeOverlay.massmail();
 			}
-			if(prefs.getCharPref("action") == "personalmail") {
+			if(mailmergeOverlay.action == "personalmail") {
 				mailmergeOverlay.personalmail();
 			}
 			
@@ -183,33 +204,33 @@ var mailmergeOverlay = {
 			
 			/* body start */
 			var body;
-			if(prefs.getCharPref("format") == "HTML") {
+			if(mailmergeOverlay.format == "HTML") {
 				body = GetCurrentEditor().outputToString("text/html", 2);
 			}
-			if(prefs.getCharPref("format") == "PlainText") {
+			if(mailmergeOverlay.format == "PlainText") {
 				body = GetCurrentEditor().outputToString("text/plain", 2);
 			}
 			/* body end */
 			
 			/* delivermode start */
 			var delivermode;
-			if(prefs.getCharPref("delivermode") == "SaveAsDraft") {
+			if(mailmergeOverlay.delivermode == "SaveAsDraft") {
 				delivermode = nsIMsgCompDeliverMode.SaveAsDraft;
 			}
-			if(prefs.getCharPref("delivermode") == "Later") {
+			if(mailmergeOverlay.delivermode == "Later") {
 				delivermode = nsIMsgCompDeliverMode.Later;
 			}
-			if(prefs.getCharPref("delivermode") == "Now") {
+			if(mailmergeOverlay.delivermode == "Now") {
 				delivermode = nsIMsgCompDeliverMode.Now;
 			}
 			/* delivermode end */
 			
 			/* format start */
 			var format;
-			if(prefs.getCharPref("format") == "HTML") {
+			if(mailmergeOverlay.format == "HTML") {
 				format = Components.interfaces.nsIMsgCompFormat.HTML;
 			}
-			if(prefs.getCharPref("format") == "PlainText") {
+			if(mailmergeOverlay.format == "PlainText") {
 				format = Components.interfaces.nsIMsgCompFormat.PlainText;
 			}
 			/* format end */
@@ -234,28 +255,17 @@ var mailmergeOverlay = {
 		
 		var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefService).getBranch("extensions.mailmerge.");
 		
-		/* dialog start */
-		var string = "";
-		string += "filename: " + prefs.getCharPref("filename") + "\n";
-		string += "characterset: " + prefs.getCharPref("characterset") + "\n";
-		string += "fielddelimiter: " + prefs.getCharPref("fielddelimiter") + "\n";
-		string += "textdelimiter: " + prefs.getCharPref("textdelimiter") + "\n";
-		string += "start: " + prefs.getCharPref("start") + "\n";
-		string += "stop: " + prefs.getCharPref("stop") + "\n";
-		mailmergeOverlay.dump("Mail Merge: Dialog" + "\n" + string);
-		/* dialog end */
-		
 		/* file start */
 		try {
 			
 			var file = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsILocalFile);
-			file.initWithPath(prefs.getCharPref("filename"));
+			file.initWithPath(mailmergeOverlay.filename);
 			
 			var inputStream = Components.classes["@mozilla.org/network/file-input-stream;1"].createInstance(Components.interfaces.nsIFileInputStream);
 			inputStream.init(file, -1, 0, 0);
 			
 			var converterStream = Components.classes["@mozilla.org/intl/converter-input-stream;1"].createInstance(Components.interfaces.nsIConverterInputStream);
-			converterStream.init(inputStream, prefs.getCharPref("characterset"), 0, 0);
+			converterStream.init(inputStream, mailmergeOverlay.characterset, 0, 0);
 			
 			var data = "", string = {};
 			while(converterStream.readString(1024, string) != 0) {
@@ -283,9 +293,9 @@ var mailmergeOverlay = {
 		/* editor end */
 		
 		/* compose start */
-		var data = mailmergeOverlay.csv(data, prefs.getCharPref("fielddelimiter"), prefs.getCharPref("textdelimiter"));
-		var start = (prefs.getCharPref("start") == "") ? 1 : parseInt(prefs.getCharPref("start"));
-		var stop = (prefs.getCharPref("stop") == "") ? data.length - 1 : parseInt(prefs.getCharPref("stop"));
+		var data = mailmergeOverlay.csv(data, mailmergeOverlay.fielddelimiter, mailmergeOverlay.textdelimiter);
+		var start = (mailmergeOverlay.start == "") ? 1 : parseInt(mailmergeOverlay.start);
+		var stop = (mailmergeOverlay.stop == "") ? data.length - 1 : parseInt(mailmergeOverlay.stop);
 		for(var row = start; row <= stop; row++) {
 			
 			if(data[0].length != data[row].length) { continue; }
@@ -454,33 +464,33 @@ var mailmergeOverlay = {
 			
 			/* body start */
 			var body;
-			if(prefs.getCharPref("format") == "HTML") {
+			if(mailmergeOverlay.format == "HTML") {
 				body = GetCurrentEditor().outputToString("text/html", 2);
 			}
-			if(prefs.getCharPref("format") == "PlainText") {
+			if(mailmergeOverlay.format == "PlainText") {
 				body = GetCurrentEditor().outputToString("text/plain", 2);
 			}
 			/* body end */
 			
 			/* delivermode start */
 			var delivermode;
-			if(prefs.getCharPref("delivermode") == "SaveAsDraft") {
+			if(mailmergeOverlay.delivermode == "SaveAsDraft") {
 				delivermode = nsIMsgCompDeliverMode.SaveAsDraft;
 			}
-			if(prefs.getCharPref("delivermode") == "Later") {
+			if(mailmergeOverlay.delivermode == "Later") {
 				delivermode = nsIMsgCompDeliverMode.Later;
 			}
-			if(prefs.getCharPref("delivermode") == "Now") {
+			if(mailmergeOverlay.delivermode == "Now") {
 				delivermode = nsIMsgCompDeliverMode.Now;
 			}
 			/* delivermode end */
 			
 			/* format start */
 			var format;
-			if(prefs.getCharPref("format") == "HTML") {
+			if(mailmergeOverlay.format == "HTML") {
 				format = Components.interfaces.nsIMsgCompFormat.HTML;
 			}
-			if(prefs.getCharPref("format") == "PlainText") {
+			if(mailmergeOverlay.format == "PlainText") {
 				format = Components.interfaces.nsIMsgCompFormat.PlainText;
 			}
 			/* format end */
@@ -577,6 +587,16 @@ var mailmergeOverlay = {
 	prefs: function() {
 		
 		var prefs = Components.classes["@mozilla.org/preferences-service;1"].getService(Components.interfaces.nsIPrefService).getBranch("extensions.mailmerge.");
+		
+		mailmergeOverlay.action = prefs.getCharPref("action");
+		mailmergeOverlay.delivermode = prefs.getCharPref("delivermode");
+		mailmergeOverlay.format = prefs.getCharPref("format");
+		mailmergeOverlay.filename = prefs.getCharPref("filename");
+		mailmergeOverlay.characterset = prefs.getCharPref("characterset");
+		mailmergeOverlay.fielddelimiter = prefs.getCharPref("fielddelimiter");
+		mailmergeOverlay.textdelimiter = prefs.getCharPref("textdelimiter");
+		mailmergeOverlay.start = prefs.getCharPref("start");
+		mailmergeOverlay.stop = prefs.getCharPref("stop");
 		mailmergeOverlay.debug = prefs.getBoolPref("debug");
 		
 	},
