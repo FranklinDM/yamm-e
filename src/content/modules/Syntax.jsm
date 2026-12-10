@@ -984,6 +984,14 @@ var mailmergeSyntax = (function () {
     var helpers = Object.create(null);
     var row = Object.create(null);
 
+    helpers.toUpper = function (value) {
+      return stringify(value).toUpperCase();
+    };
+
+    helpers.toLower = function (value) {
+      return stringify(value).toLowerCase();
+    };
+
     helpers.number = function (value) {
       var number = toNumber(value);
       return isNaN(number) ? 0 : number;
