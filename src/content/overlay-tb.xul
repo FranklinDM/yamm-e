@@ -1,6 +1,8 @@
 <?xml version="1.0"?>
 <?xml-stylesheet href="chrome://global/skin/global.css" type="text/css"?>
 
+<!DOCTYPE window SYSTEM "chrome://messenger/locale/messengercompose/messengercompose.dtd">
+
 <overlay
 	id="mailmerge"
 	xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
@@ -15,10 +17,41 @@
 		<menuitem
 			id="mailmerge-menu"
 			label="Mail Merge"
-			oncommand="mailmerge.menu()"
+			oncommand="mailmerge.menu(event)"
 			insertbefore="menu-item-send-now" />
 		<menuseparator
 			insertbefore="menu-item-send-now" />
 	</menupopup>
+	
+	<!--
+	<toolbarpalette id="MsgComposeToolbarPalette">
+		<toolbarbutton
+			id="mailmerge-toolbar"
+			label="Mail Merge"
+			oncommand="mailmerge.toolbar(event)"
+			class="toolbarbutton-1" />
+	</toolbarpalette>
+	-->
+	
+	<toolbarbutton id="button-send" type="menu-button">
+		<menupopup>
+			<menuitem
+				id="mailmerge-sendnow"
+				label="&sendNowCmd.label;"
+				command="cmd_sendNow"
+				class="menuitem-iconic" />
+			<menuitem
+				id="mailmerge-sendlater"
+				label="&sendLaterCmd.label;"
+				command="cmd_sendLater"
+				class="menuitem-iconic" />
+			<menuseparator />
+			<menuitem
+				id="mailmerge-toolbar"
+				label="Mail Merge"
+				oncommand="mailmerge.toolbar(event)"
+				class="menuitem-iconic" />
+		</menupopup>
+	</toolbarbutton>
 	
 </overlay>

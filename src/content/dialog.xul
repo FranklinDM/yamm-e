@@ -39,10 +39,6 @@
 					<label control="mailmerge-attachments" value="Attachments:" />
 					<textbox id="mailmerge-attachments" />
 				</row>
-				<row id="mailmerge-sendlater">
-					<label control="mailmerge-date" value="Date:" />
-					<textbox id="mailmerge-date" />
-				</row>
 			</rows>
 		</grid>
 		
@@ -100,6 +96,33 @@
 				<row>
 					<label control="mailmerge-pause" value="Pause:" />
 					<textbox id="mailmerge-pause" />
+				</row>
+			</rows>
+		</grid>
+		
+	</groupbox>
+	
+	<groupbox id="mailmerge-sendlater">
+		
+		<caption label="Send Later" />
+		
+		<grid>
+			<columns>
+				<column style="width: 125px;" />
+				<column style="width: 250px;" />
+			</columns>
+			<rows>
+				<row>
+					<label control="mailmerge-at" value="At:" />
+					<textbox id="mailmerge-at" />
+				</row>
+				<row>
+					<label control="mailmerge-recur" value="Recur:" />
+					<menulist id="mailmerge-recur" />
+				</row>
+				<row>
+					<label control="mailmerge-every" value="Every:" />
+					<textbox id="mailmerge-every" />
 				</row>
 			</rows>
 		</grid>

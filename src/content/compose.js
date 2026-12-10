@@ -64,7 +64,6 @@ var mailmerge = {
 		dialog += "delivermode: " + mailmerge.delivermode + "\n";
 		dialog += "format: " + mailmerge.format + "\n";
 		dialog += "attachments: " + mailmerge.attachments + "\n";
-		dialog += "date: " + mailmerge.date + "\n";
 		dialog += "file: " + mailmerge.file + "\n";
 		dialog += "characterset: " + mailmerge.characterset + "\n";
 		dialog += "fielddelimiter: " + mailmerge.fielddelimiter + "\n";
@@ -72,6 +71,9 @@ var mailmerge = {
 		dialog += "start: " + mailmerge.start + "\n";
 		dialog += "stop: " + mailmerge.stop + "\n";
 		dialog += "pause: " + mailmerge.pause + "\n";
+		dialog += "at: " + mailmerge.at + "\n";
+		dialog += "recur: " + mailmerge.recur + "\n";
+		dialog += "every: " + mailmerge.every + "\n";
 		mailmerge.dump("Mail Merge: Dialog" + "\n" + dialog);
 		/* dialog end */
 		
@@ -209,9 +211,7 @@ var mailmerge = {
 		/* file start */
 		try {
 			
-			var file = "";
-			
-			var localFile = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsILocalFile);
+			var localFile = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsIFile);
 			localFile.initWithPath(mailmerge.file);
 			
 			var fileInputStream = Components.classes["@mozilla.org/network/file-input-stream;1"].createInstance(Components.interfaces.nsIFileInputStream);
@@ -220,7 +220,7 @@ var mailmerge = {
 			var converterInputStream = Components.classes["@mozilla.org/intl/converter-input-stream;1"].createInstance(Components.interfaces.nsIConverterInputStream);
 			converterInputStream.init(fileInputStream, mailmerge.characterset, 0, 0);
 			
-			var string = {};
+			var file = "", string = {};
 			while(converterInputStream.readString(4096, string) != 0) {
 				file += string.value;
 			}
@@ -321,10 +321,10 @@ var mailmerge = {
 		attachments = mailmerge.substitute(attachments, object);
 		/* attachments end */
 		
-		/* date start */
-		var date = mailmerge.date;
-		date = mailmerge.substitute(date, object);
-		/* date end */
+		/* at start */
+		var at = mailmerge.at;
+		at = mailmerge.substitute(at, object);
+		/* at end */
 		
 		/* pause start */
 		var pause = mailmerge.pause;
@@ -339,15 +339,15 @@ var mailmerge = {
 		//mailmerge.dump("Mail Merge: Subject" + "\n" + subject);
 		//mailmerge.dump("Mail Merge: Body" + "\n" + body);
 		//mailmerge.dump("Mail Merge: Attachments" + "\n" + attachments);
-		//mailmerge.dump("Mail Merge: Date" + "\n" + date);
+		//mailmerge.dump("Mail Merge: At" + "\n" + at);
 		//mailmerge.dump("Mail Merge: Pause" + "\n" + pause);
 		/* debug end */
 		
-		window.setTimeout(function() { mailmerge.send(to, cc, bcc, subject, body, attachments, date); }, pause);
+		window.setTimeout(function() { mailmerge.send(to, cc, bcc, subject, body, attachments, at); }, pause);
 		
 	},
 	
-	send: function(to, cc, bcc, subject, body, attachments, date) {
+	send: function(to, cc, bcc, subject, body, attachments, at) {
 		
 		/* update start */
 		mailmerge.update();
@@ -396,13 +396,29 @@ var mailmerge = {
 		compFields.otherRandomHeaders = gMsgCompose.compFields.otherRandomHeaders;
 		/* compFields end */
 		
-		/* date start */
-		if(mailmerge.delivermode == "SaveAsDraft" && window.opener.Sendlater3Util && date) {
+		/* sendlater start */
+		if(mailmerge.delivermode == "SaveAsDraft" && window.opener.Sendlater3Util && at) {
 			
 			try {
 				
-				compFields.otherRandomHeaders += "X-Send-Later-At: " + new Date(date) + "\n";
+				Components.utils.import("resource://sendlater3/dateparse.jsm");
+				
+				var recur = mailmerge.recur;
+				if(recur == "monthly") {
+					recur += " " + sendlater3DateParse(at).getDate();
+				}
+				if(recur == "yearly") {
+					recur += " " + sendlater3DateParse(at).getMonth() + " " + sendlater3DateParse(at).getDate();
+				}
+				
+				var every = mailmerge.every;
+				if(every) {
+					every = " " + "/" + " " + parseInt(every);
+				}
+				
+				compFields.otherRandomHeaders += "X-Send-Later-At: " + sendlater3DateParse(at) + "\n";
 				compFields.otherRandomHeaders += "X-Send-Later-Uuid: " + window.opener.Sendlater3Util.getInstanceUuid() + "\n";
+				compFields.otherRandomHeaders += "X-Send-Later-Recur: " + recur + every + "\n";
 				
 			} catch(e) {
 				
@@ -414,7 +430,7 @@ var mailmerge = {
 			}
 			
 		}
-		/* date end */
+		/* sendlater end */
 		
 		/* attachments start */
 		var bucket = window.opener.document.getElementById("attachmentBucket");
@@ -449,7 +465,7 @@ var mailmerge = {
 				
 				if(attachments[i] == "") { continue; }
 				
-				var localFile = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsILocalFile);
+				var localFile = Components.classes["@mozilla.org/file/local;1"].createInstance(Components.interfaces.nsIFile);
 				localFile.initWithPath(attachments[i]);
 				
 				if(!localFile.exists() || !localFile.isFile()) { continue; }
@@ -864,7 +880,6 @@ var mailmerge = {
 		mailmerge.delivermode = prefs.getCharPref("delivermode");
 		mailmerge.format = prefs.getCharPref("format");
 		mailmerge.attachments = prefs.getCharPref("attachments");
-		mailmerge.date = prefs.getCharPref("date");
 		mailmerge.file = prefs.getCharPref("file");
 		mailmerge.characterset = prefs.getCharPref("characterset");
 		mailmerge.fielddelimiter = prefs.getCharPref("fielddelimiter");
@@ -872,6 +887,9 @@ var mailmerge = {
 		mailmerge.start = prefs.getCharPref("start");
 		mailmerge.stop = prefs.getCharPref("stop");
 		mailmerge.pause = prefs.getCharPref("pause");
+		mailmerge.at = prefs.getCharPref("at");
+		mailmerge.recur = prefs.getCharPref("recur");
+		mailmerge.every = prefs.getCharPref("every");
 		mailmerge.debug = prefs.getBoolPref("debug");
 		
 	},

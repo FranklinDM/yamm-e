@@ -3,7 +3,34 @@ Components.utils.import("resource://gre/modules/Services.jsm");
 
 var mailmerge = {
 	
-	menu: function() {
+	menu: function(event) {
+		
+		event.stopPropagation();
+		
+		var params = { accept: false }
+		window.openDialog("chrome://mailmerge/content/dialog.xul", "_blank", "chrome,dialog,modal,centerscreen", params);
+		if(params.accept) {
+			
+			SaveAsTemplate();
+			
+			if(!gMsgCompose.compFields.to) {
+				
+				var string = document.getElementById("mailmerge-stringbundle").getString("12511");
+				alert("Mail Merge: Error" + "\n" + string);
+				return;
+				
+			}
+			
+			mailmerge.editor = gMsgCompose.editor.outputToString("text/html", 4);
+			mailmerge.compose();
+			
+		}
+		
+	},
+	
+	toolbar: function(event) {
+		
+		event.stopPropagation();
 		
 		var params = { accept: false }
 		window.openDialog("chrome://mailmerge/content/dialog.xul", "_blank", "chrome,dialog,modal,centerscreen", params);
