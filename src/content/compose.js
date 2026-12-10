@@ -46,16 +46,7 @@ var mailmerge = {
 	init: function() {
 		
 		mailmerge.prefs();
-		
-		/* Thunderbird */
-		if(Services.appinfo.ID == "{3550f703-e582-4d05-9a08-453d09bdfdc6}" && Services.vc.compare(Services.appinfo.version, "31.*") == -1) {
-			gMsgCompose.expandMailingLists();
-		}
-		
-		/* SeaMonkey */
-		if(Services.appinfo.ID == "{92650c4d-4b8e-4d2a-b7eb-24ecf4f6b63a}" && Services.vc.compare(Services.appinfo.version, "2.28.*") == -1) {
-			gMsgCompose.expandMailingLists();
-		}
+		gMsgCompose.expandMailingLists();
 		
 		window.setTimeout(function() { mailmerge.delay(); }, 1000);
 		
@@ -80,6 +71,7 @@ var mailmerge = {
 		dialog += "recur: " + mailmerge.prefs.recur + "\n";
 		dialog += "every: " + mailmerge.prefs.every + "\n";
 		dialog += "connections: " + mailmerge.prefs.connections + "\n";
+		dialog += "verbose: " + mailmerge.prefs.verbose + "\n";
 		dialog += "debug: " + mailmerge.prefs.debug + "\n";
 		mailmerge.debug("Mail Merge: Dialog" + "\n" + dialog);
 		/* dialog end */
@@ -145,6 +137,7 @@ var mailmerge = {
 		mailmerge.prefs.recur = prefs.getCharPref("recur");
 		mailmerge.prefs.every = prefs.getCharPref("every");
 		mailmerge.prefs.connections = prefs.getIntPref("connections");
+		mailmerge.prefs.verbose = prefs.getBoolPref("verbose");
 		mailmerge.prefs.debug = prefs.getBoolPref("debug");
 		
 	},
@@ -187,6 +180,7 @@ var mailmerge = {
 		/* to start */
 		var to = gMsgCompose.compFields.to;
 		to = to.replace(new RegExp('"', 'g'), '');
+		to = to.replace(new RegExp(' <>', 'g'), '');
 		to = to.split(",");
 		/* to end */
 		
@@ -288,6 +282,7 @@ var mailmerge = {
 			/* to start */
 			var to = gMsgCompose.compFields.to;
 			to = to.replace(new RegExp('"', 'g'), '');
+			to = to.replace(new RegExp(' <>', 'g'), '');
 			to = mailmerge.substitute(to, object);
 			/* to end */
 			
@@ -372,18 +367,21 @@ var mailmerge = {
 		/* cc start */
 		var cc = gMsgCompose.compFields.cc;
 		cc = cc.replace(new RegExp('"', 'g'), '');
+		cc = cc.replace(new RegExp(' <>', 'g'), '');
 		cc = mailmerge.substitute(cc, object);
 		/* cc end */
 		
 		/* bcc start */
 		var bcc = gMsgCompose.compFields.bcc;
 		bcc = bcc.replace(new RegExp('"', 'g'), '');
+		bcc = bcc.replace(new RegExp(' <>', 'g'), '');
 		bcc = mailmerge.substitute(bcc, object);
 		/* bcc end */
 		
 		/* reply start */
 		var reply = gMsgCompose.compFields.replyTo;
 		reply = reply.replace(new RegExp('"', 'g'), '');
+		reply = reply.replace(new RegExp(' <>', 'g'), '');
 		reply = mailmerge.substitute(reply, object);
 		/* reply end */
 		
@@ -418,17 +416,17 @@ var mailmerge = {
 		pause = (pause == "") ? 50 : parseInt(pause * 1000);
 		/* pause end */
 		
-		/* debug start */
-		//mailmerge.debug("Mail Merge: To" + "\n" + to);
-		//mailmerge.debug("Mail Merge: Cc" + "\n" + cc);
-		//mailmerge.debug("Mail Merge: Bcc" + "\n" + bcc);
-		//mailmerge.debug("Mail Merge: Reply" + "\n" + reply);
-		//mailmerge.debug("Mail Merge: Subject" + "\n" + subject);
-		//mailmerge.debug("Mail Merge: Body" + "\n" + body);
-		//mailmerge.debug("Mail Merge: Attachments" + "\n" + attachments);
-		//mailmerge.debug("Mail Merge: At" + "\n" + at);
-		//mailmerge.debug("Mail Merge: Pause" + "\n" + pause);
-		/* debug end */
+		/* verbose start */
+		mailmerge.verbose("Mail Merge: To" + "\n" + to);
+		mailmerge.verbose("Mail Merge: Cc" + "\n" + cc);
+		mailmerge.verbose("Mail Merge: Bcc" + "\n" + bcc);
+		mailmerge.verbose("Mail Merge: Reply" + "\n" + reply);
+		mailmerge.verbose("Mail Merge: Subject" + "\n" + subject);
+		mailmerge.verbose("Mail Merge: Body" + "\n" + body);
+		mailmerge.verbose("Mail Merge: Attachments" + "\n" + attachments);
+		mailmerge.verbose("Mail Merge: At" + "\n" + at);
+		mailmerge.verbose("Mail Merge: Pause" + "\n" + pause);
+		/* verbose end */
 		
 		window.setTimeout(function() { mailmerge.send(to, cc, bcc, reply, subject, body, attachments, at); }, pause);
 		
@@ -476,8 +474,6 @@ var mailmerge = {
 		compFields.priority = gMsgCompose.compFields.priority;
 		compFields.returnReceipt = gMsgCompose.compFields.returnReceipt;
 		compFields.securityInfo = gMsgCompose.compFields.securityInfo;
-		
-		compFields.otherRandomHeaders = gMsgCompose.compFields.otherRandomHeaders;
 		/* compFields end */
 		
 		/* sendlater start */
@@ -500,9 +496,25 @@ var mailmerge = {
 					every = " " + "/" + " " + parseInt(every);
 				}
 				
-				compFields.otherRandomHeaders += "X-Send-Later-At: " + window.opener.Sendlater3Util.FormatDateTime(sendlater3DateParse(at), true) + "\r\n";
-				compFields.otherRandomHeaders += "X-Send-Later-Uuid: " + window.opener.Sendlater3Util.getInstanceUuid() + "\r\n";
-				compFields.otherRandomHeaders += "X-Send-Later-Recur: " + recur + every + "\r\n";
+				try {
+					
+					/* Thunderbird 31 */
+					compFields.otherRandomHeaders += "X-Send-Later-At: " + window.opener.Sendlater3Util.FormatDateTime(sendlater3DateParse(at), true) + "\r\n";
+					compFields.otherRandomHeaders += "X-Send-Later-Uuid: " + window.opener.Sendlater3Util.getInstanceUuid() + "\r\n";
+					compFields.otherRandomHeaders += "X-Send-Later-Recur: " + recur + every + "\r\n";
+					
+				} catch(e) {
+				}
+				
+				try {
+					
+					/* Thunderbird 38 */
+					compFields.setHeader("X-Send-Later-At", window.opener.Sendlater3Util.FormatDateTime(sendlater3DateParse(at), true));
+					compFields.setHeader("X-Send-Later-Uuid", window.opener.Sendlater3Util.getInstanceUuid());
+					compFields.setHeader("X-Send-Later-Recur", recur + every);
+					
+				} catch(e) {
+				}
 				
 			} catch(e) {
 				
@@ -906,6 +918,13 @@ var mailmerge = {
 		
 		string = string.replace(arrMatches[0], "");
 		return mailmerge.substitute(string, object);
+		
+	},
+	
+	verbose: function(string) {
+		
+		if(!mailmerge.prefs.verbose) { return; }
+		mailmerge.debug(string);
 		
 	},
 	

@@ -17,7 +17,7 @@
 		<menuitem
 			id="mailmerge-menu"
 			label="Mail Merge"
-			oncommand="mailmerge.menu(event)"
+			oncommand="mailmerge.init(event)"
 			insertbefore="menu-item-send-now" />
 		<menuseparator
 			insertbefore="menu-item-send-now" />
@@ -28,7 +28,7 @@
 		<toolbarbutton
 			id="mailmerge-toolbar"
 			label="Mail Merge"
-			oncommand="mailmerge.toolbar(event)"
+			oncommand="mailmerge.init(event)"
 			class="toolbarbutton-1" />
 	</toolbarpalette>
 	-->
@@ -49,7 +49,7 @@
 			<menuitem
 				id="mailmerge-toolbar"
 				label="Mail Merge"
-				oncommand="mailmerge.toolbar(event)"
+				oncommand="mailmerge.init(event)"
 				class="menuitem-iconic" />
 		</menupopup>
 	</toolbarbutton>
