@@ -57,6 +57,7 @@ var mailmerge = {
 		dialog += "source: " + mailmerge.prefs.source + "\n";
 		dialog += "delivermode: " + mailmerge.prefs.delivermode + "\n";
 		dialog += "attachments: " + mailmerge.prefs.attachments + "\n";
+		dialog += "addressbook: " + mailmerge.prefs.addressbook + "\n";
 		dialog += "file: " + mailmerge.prefs.file + "\n";
 		dialog += "characterset: " + mailmerge.prefs.characterset + "\n";
 		dialog += "fielddelimiter: " + mailmerge.prefs.fielddelimiter + "\n";
@@ -126,6 +127,7 @@ var mailmerge = {
 		mailmerge.prefs.source = prefs.getCharPref("source");
 		mailmerge.prefs.delivermode = prefs.getCharPref("delivermode");
 		mailmerge.prefs.attachments = prefs.getCharPref("attachments");
+		mailmerge.prefs.addressbook = prefs.getComplexValue("addressbook", Components.interfaces.nsISupportsString).data;
 		mailmerge.prefs.file = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
 		mailmerge.prefs.characterset = prefs.getCharPref("characterset");
 		mailmerge.prefs.fielddelimiter = prefs.getCharPref("fielddelimiter");
@@ -207,6 +209,8 @@ var mailmerge = {
 						
 						var addressbook = addressbooks.getNext();
 						addressbook.QueryInterface(Components.interfaces.nsIAbDirectory);
+						
+						if(mailmerge.prefs.addressbook && mailmerge.prefs.addressbook != addressbook.uuid) { continue; }
 						
 						card = addressbook.getCardFromProperty("PrimaryEmail", arrMatches, false);
 						if(card) { break; }

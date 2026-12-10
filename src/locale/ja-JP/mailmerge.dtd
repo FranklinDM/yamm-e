@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "配信モード:">
 <!ENTITY mailmerge.dialog.message.attachments "添付:">
 
+<!ENTITY mailmerge.dialog.addressbook "アドレス帳">
+<!ENTITY mailmerge.dialog.addressbook.addressbook "アドレス帳">
+
 <!ENTITY mailmerge.dialog.csv "CSV">
 <!ENTITY mailmerge.dialog.csv.file "ファイル:">
 <!ENTITY mailmerge.dialog.csv.characterset "文字コード:">

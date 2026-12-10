@@ -8,51 +8,72 @@ var mailmerge = {
 		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
 		var stringbundle = document.getElementById("mailmerge-stringbundle");
 		
-		document.getElementById("mailmerge-source").appendItem(stringbundle.getString("mailmerge.dialog.source.addressbook"), "AddressBook");
-		document.getElementById("mailmerge-source").appendItem(stringbundle.getString("mailmerge.dialog.source.csv"), "CSV");
-		document.getElementById("mailmerge-source").selectedIndex = 0;
+		document.getElementById("mailmerge-message-source").appendItem(stringbundle.getString("mailmerge.dialog.source.addressbook"), "AddressBook");
+		document.getElementById("mailmerge-message-source").appendItem(stringbundle.getString("mailmerge.dialog.source.csv"), "CSV");
+		document.getElementById("mailmerge-message-source").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.saveasdraft"), "SaveAsDraft");
-		document.getElementById("mailmerge-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.sendlater"), "Later");
-		document.getElementById("mailmerge-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.sendnow"), "Now");
-		document.getElementById("mailmerge-delivermode").selectedIndex = 0;
+		document.getElementById("mailmerge-message-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.saveasdraft"), "SaveAsDraft");
+		document.getElementById("mailmerge-message-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.sendlater"), "Later");
+		document.getElementById("mailmerge-message-delivermode").appendItem(stringbundle.getString("mailmerge.dialog.delivermode.sendnow"), "Now");
+		document.getElementById("mailmerge-message-delivermode").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-characterset").appendItem(stringbundle.getString("mailmerge.dialog.characterset.utf8"), "UTF-8");
-		document.getElementById("mailmerge-characterset").appendItem(stringbundle.getString("mailmerge.dialog.characterset.windows1252"), "Windows-1252");
-		document.getElementById("mailmerge-characterset").selectedIndex = 0;
+		document.getElementById("mailmerge-addressbook-addressbook").appendItem("", "");
+		document.getElementById("mailmerge-addressbook-addressbook").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-fielddelimiter").appendItem(",", ",", stringbundle.getString("mailmerge.dialog.fielddelimiter.comma"));
-		document.getElementById("mailmerge-fielddelimiter").appendItem(";", ";", stringbundle.getString("mailmerge.dialog.fielddelimiter.semicolon"));
-		document.getElementById("mailmerge-fielddelimiter").appendItem(":", ":", stringbundle.getString("mailmerge.dialog.fielddelimiter.colon"));
-		document.getElementById("mailmerge-fielddelimiter").appendItem("Tab", "\t", stringbundle.getString("mailmerge.dialog.fielddelimiter.tab"));
-		document.getElementById("mailmerge-fielddelimiter").selectedIndex = 0;
+		document.getElementById("mailmerge-csv-characterset").appendItem(stringbundle.getString("mailmerge.dialog.characterset.utf8"), "UTF-8");
+		document.getElementById("mailmerge-csv-characterset").appendItem(stringbundle.getString("mailmerge.dialog.characterset.windows1252"), "Windows-1252");
+		document.getElementById("mailmerge-csv-characterset").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-textdelimiter").appendItem("\"", "\"", stringbundle.getString("mailmerge.dialog.textdelimiter.doublequote"));
-		document.getElementById("mailmerge-textdelimiter").appendItem("\'", "\'", stringbundle.getString("mailmerge.dialog.textdelimiter.singlequote"));
-		document.getElementById("mailmerge-textdelimiter").appendItem("", "", stringbundle.getString("mailmerge.dialog.textdelimiter.none"));
-		document.getElementById("mailmerge-textdelimiter").selectedIndex = 0;
+		document.getElementById("mailmerge-csv-fielddelimiter").appendItem(",", ",", stringbundle.getString("mailmerge.dialog.fielddelimiter.comma"));
+		document.getElementById("mailmerge-csv-fielddelimiter").appendItem(";", ";", stringbundle.getString("mailmerge.dialog.fielddelimiter.semicolon"));
+		document.getElementById("mailmerge-csv-fielddelimiter").appendItem(":", ":", stringbundle.getString("mailmerge.dialog.fielddelimiter.colon"));
+		document.getElementById("mailmerge-csv-fielddelimiter").appendItem("Tab", "\t", stringbundle.getString("mailmerge.dialog.fielddelimiter.tab"));
+		document.getElementById("mailmerge-csv-fielddelimiter").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.none"), "");
-		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.daily"), "daily");
-		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.weekly"), "weekly");
-		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.monthly"), "monthly");
-		document.getElementById("mailmerge-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.yearly"), "yearly");
-		document.getElementById("mailmerge-recur").selectedIndex = 0;
+		document.getElementById("mailmerge-csv-textdelimiter").appendItem("\"", "\"", stringbundle.getString("mailmerge.dialog.textdelimiter.doublequote"));
+		document.getElementById("mailmerge-csv-textdelimiter").appendItem("\'", "\'", stringbundle.getString("mailmerge.dialog.textdelimiter.singlequote"));
+		document.getElementById("mailmerge-csv-textdelimiter").appendItem("", "", stringbundle.getString("mailmerge.dialog.textdelimiter.none"));
+		document.getElementById("mailmerge-csv-textdelimiter").selectedIndex = 0;
 		
-		document.getElementById("mailmerge-source").value = prefs.getCharPref("source");
-		document.getElementById("mailmerge-delivermode").value = prefs.getCharPref("delivermode");
-		document.getElementById("mailmerge-attachments").value = prefs.getCharPref("attachments");
-		document.getElementById("mailmerge-file").value = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
-		document.getElementById("mailmerge-characterset").value = prefs.getCharPref("characterset");
-		document.getElementById("mailmerge-fielddelimiter").value = prefs.getCharPref("fielddelimiter");
-		document.getElementById("mailmerge-textdelimiter").value = prefs.getCharPref("textdelimiter");
-		document.getElementById("mailmerge-start").value = prefs.getCharPref("start");
-		document.getElementById("mailmerge-stop").value = prefs.getCharPref("stop");
-		document.getElementById("mailmerge-pause").value = prefs.getCharPref("pause");
-		document.getElementById("mailmerge-at").value = prefs.getCharPref("at");
-		document.getElementById("mailmerge-recur").value = prefs.getCharPref("recur");
-		document.getElementById("mailmerge-every").value = prefs.getCharPref("every");
-		document.getElementById("mailmerge-debug").checked = prefs.getBoolPref("debug");
+		document.getElementById("mailmerge-sendlater-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.none"), "");
+		document.getElementById("mailmerge-sendlater-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.daily"), "daily");
+		document.getElementById("mailmerge-sendlater-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.weekly"), "weekly");
+		document.getElementById("mailmerge-sendlater-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.monthly"), "monthly");
+		document.getElementById("mailmerge-sendlater-recur").appendItem(stringbundle.getString("mailmerge.dialog.recur.yearly"), "yearly");
+		document.getElementById("mailmerge-sendlater-recur").selectedIndex = 0;
+		
+		var addressbooks = Components.classes["@mozilla.org/abmanager;1"].getService(Components.interfaces.nsIAbManager).directories;
+		while(addressbooks.hasMoreElements()) {
+			
+			try {
+				
+				var addressbook = addressbooks.getNext();
+				addressbook.QueryInterface(Components.interfaces.nsIAbDirectory);
+				
+				addressbook.getCardFromProperty("PrimaryEmail", "", false);
+				
+				document.getElementById("mailmerge-addressbook-addressbook").appendItem(addressbook.dirName, addressbook.uuid);
+				document.getElementById("mailmerge-addressbook-addressbook").selectedIndex = 0;
+				
+			} catch(e) {}
+			
+		}
+		
+		document.getElementById("mailmerge-message-source").value = prefs.getCharPref("source");
+		document.getElementById("mailmerge-message-delivermode").value = prefs.getCharPref("delivermode");
+		document.getElementById("mailmerge-message-attachments").value = prefs.getCharPref("attachments");
+		document.getElementById("mailmerge-addressbook-addressbook").value = prefs.getComplexValue("addressbook", Components.interfaces.nsISupportsString).data;
+		document.getElementById("mailmerge-csv-file").value = prefs.getComplexValue("file", Components.interfaces.nsISupportsString).data;
+		document.getElementById("mailmerge-csv-characterset").value = prefs.getCharPref("characterset");
+		document.getElementById("mailmerge-csv-fielddelimiter").value = prefs.getCharPref("fielddelimiter");
+		document.getElementById("mailmerge-csv-textdelimiter").value = prefs.getCharPref("textdelimiter");
+		document.getElementById("mailmerge-batch-start").value = prefs.getCharPref("start");
+		document.getElementById("mailmerge-batch-stop").value = prefs.getCharPref("stop");
+		document.getElementById("mailmerge-batch-pause").value = prefs.getCharPref("pause");
+		document.getElementById("mailmerge-sendlater-at").value = prefs.getCharPref("at");
+		document.getElementById("mailmerge-sendlater-recur").value = prefs.getCharPref("recur");
+		document.getElementById("mailmerge-sendlater-every").value = prefs.getCharPref("every");
+		document.getElementById("mailmerge-options-debug").checked = prefs.getBoolPref("debug");
 		
 		mailmerge.update();
 		
@@ -62,22 +83,26 @@ var mailmerge = {
 		
 		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
 		
-		prefs.setCharPref("source", document.getElementById("mailmerge-source").value);
-		prefs.setCharPref("delivermode", document.getElementById("mailmerge-delivermode").value);
-		prefs.setCharPref("attachments", document.getElementById("mailmerge-attachments").value);
-		prefs.setCharPref("characterset", document.getElementById("mailmerge-characterset").value);
-		prefs.setCharPref("fielddelimiter", document.getElementById("mailmerge-fielddelimiter").value);
-		prefs.setCharPref("textdelimiter", document.getElementById("mailmerge-textdelimiter").value);
-		prefs.setCharPref("start", document.getElementById("mailmerge-start").value);
-		prefs.setCharPref("stop", document.getElementById("mailmerge-stop").value);
-		prefs.setCharPref("pause", document.getElementById("mailmerge-pause").value);
-		prefs.setCharPref("at", document.getElementById("mailmerge-at").value);
-		prefs.setCharPref("recur", document.getElementById("mailmerge-recur").value);
-		prefs.setCharPref("every", document.getElementById("mailmerge-every").value);
-		prefs.setBoolPref("debug", document.getElementById("mailmerge-debug").checked);
+		prefs.setCharPref("source", document.getElementById("mailmerge-message-source").value);
+		prefs.setCharPref("delivermode", document.getElementById("mailmerge-message-delivermode").value);
+		prefs.setCharPref("attachments", document.getElementById("mailmerge-message-attachments").value);
+		prefs.setCharPref("characterset", document.getElementById("mailmerge-csv-characterset").value);
+		prefs.setCharPref("fielddelimiter", document.getElementById("mailmerge-csv-fielddelimiter").value);
+		prefs.setCharPref("textdelimiter", document.getElementById("mailmerge-csv-textdelimiter").value);
+		prefs.setCharPref("start", document.getElementById("mailmerge-batch-start").value);
+		prefs.setCharPref("stop", document.getElementById("mailmerge-batch-stop").value);
+		prefs.setCharPref("pause", document.getElementById("mailmerge-batch-pause").value);
+		prefs.setCharPref("at", document.getElementById("mailmerge-sendlater-at").value);
+		prefs.setCharPref("recur", document.getElementById("mailmerge-sendlater-recur").value);
+		prefs.setCharPref("every", document.getElementById("mailmerge-sendlater-every").value);
+		prefs.setBoolPref("debug", document.getElementById("mailmerge-options-debug").checked);
 		
 		var string = Components.classes["@mozilla.org/supports-string;1"].createInstance(Components.interfaces.nsISupportsString);
-		string.data = document.getElementById("mailmerge-file").value;
+		string.data = document.getElementById("mailmerge-addressbook-addressbook").value;
+		prefs.setComplexValue("addressbook", Components.interfaces.nsISupportsString, string);
+		
+		var string = Components.classes["@mozilla.org/supports-string;1"].createInstance(Components.interfaces.nsISupportsString);
+		string.data = document.getElementById("mailmerge-csv-file").value;
 		prefs.setComplexValue("file", Components.interfaces.nsISupportsString, string);
 		
 		window.arguments[0].accept = true;
@@ -98,15 +123,16 @@ var mailmerge = {
 		filePicker.appendFilter("*", "*.*");
 		
 		if(filePicker.show() == Components.interfaces.nsIFilePicker.returnOK) {
-			document.getElementById("mailmerge-file").value = filePicker.file.path;
+			document.getElementById("mailmerge-csv-file").value = filePicker.file.path;
 		}
 		
 	},
 	
 	update: function() {
 		
-		document.getElementById("mailmerge-csv").hidden = !(document.getElementById("mailmerge-source").value == "CSV");
-		document.getElementById("mailmerge-sendlater").hidden = !(document.getElementById("mailmerge-delivermode").value == "SaveAsDraft" && window.opener.Sendlater3Util);
+		document.getElementById("mailmerge-addressbook").hidden = !(document.getElementById("mailmerge-message-source").value == "AddressBook");
+		document.getElementById("mailmerge-csv").hidden = !(document.getElementById("mailmerge-message-source").value == "CSV");
+		document.getElementById("mailmerge-sendlater").hidden = !(document.getElementById("mailmerge-message-delivermode").value == "SaveAsDraft" && window.opener.Sendlater3Util);
 		window.sizeToContent();
 		
 	}

@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "Kézbesítési Mód:">
 <!ENTITY mailmerge.dialog.message.attachments "Mellékletek:">
 
+<!ENTITY mailmerge.dialog.addressbook "Címjegyzék">
+<!ENTITY mailmerge.dialog.addressbook.addressbook "Címjegyzék">
+
 <!ENTITY mailmerge.dialog.csv "CSV">
 <!ENTITY mailmerge.dialog.csv.file "Fájl:">
 <!ENTITY mailmerge.dialog.csv.characterset "Karakterkészlet:">

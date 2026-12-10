@@ -30,16 +30,35 @@
 			</columns>
 			<rows>
 				<row>
-					<label control="mailmerge-source" value="&mailmerge.dialog.message.source;" />
-					<menulist id="mailmerge-source" oncommand="mailmerge.update()" />
+					<label control="mailmerge-message-source" value="&mailmerge.dialog.message.source;" />
+					<menulist id="mailmerge-message-source" oncommand="mailmerge.update()" />
 				</row>
 				<row>
-					<label control="mailmerge-delivermode" value="&mailmerge.dialog.message.delivermode;" />
-					<menulist id="mailmerge-delivermode" oncommand="mailmerge.update()" />
+					<label control="mailmerge-message-delivermode" value="&mailmerge.dialog.message.delivermode;" />
+					<menulist id="mailmerge-message-delivermode" oncommand="mailmerge.update()" />
 				</row>
 				<row>
-					<label control="mailmerge-attachments" value="&mailmerge.dialog.message.attachments;" />
-					<textbox id="mailmerge-attachments" />
+					<label control="mailmerge-message-attachments" value="&mailmerge.dialog.message.attachments;" />
+					<textbox id="mailmerge-message-attachments" />
+				</row>
+			</rows>
+		</grid>
+		
+	</groupbox>
+	
+	<groupbox id="mailmerge-addressbook">
+		
+		<caption label="&mailmerge.dialog.addressbook;" />
+		
+		<grid>
+			<columns>
+				<column style="width: 150px;" />
+				<column style="width: 250px;" />
+			</columns>
+			<rows>
+				<row>
+					<label control="mailmerge-addressbook-addressbook" value="&mailmerge.dialog.addressbook.addressbook;" />
+					<menulist id="mailmerge-addressbook-addressbook" />
 				</row>
 			</rows>
 		</grid>
@@ -57,20 +76,20 @@
 			</columns>
 			<rows>
 				<row>
-					<label control="mailmerge-file" value="&mailmerge.dialog.csv.file;" />
-					<hbox><textbox id="mailmerge-file" flex="1" /><button label="&mailmerge.dialog.csv.browse;" oncommand="mailmerge.browse()" /></hbox>
+					<label control="mailmerge-csv-file" value="&mailmerge.dialog.csv.file;" />
+					<hbox><textbox id="mailmerge-csv-file" flex="1" /><button label="&mailmerge.dialog.csv.browse;" oncommand="mailmerge.browse()" /></hbox>
 				</row>
 				<row>
-					<label control="mailmerge-characterset" value="&mailmerge.dialog.csv.characterset;" />
-					<menulist id="mailmerge-characterset" editable="true" />
+					<label control="mailmerge-csv-characterset" value="&mailmerge.dialog.csv.characterset;" />
+					<menulist id="mailmerge-csv-characterset" editable="true" />
 				</row>
 				<row>
-					<label control="mailmerge-fielddelimiter" value="&mailmerge.dialog.csv.fielddelimiter;" />
-					<menulist id="mailmerge-fielddelimiter" />
+					<label control="mailmerge-csv-fielddelimiter" value="&mailmerge.dialog.csv.fielddelimiter;" />
+					<menulist id="mailmerge-csv-fielddelimiter" />
 				</row>
 				<row>
-					<label control="mailmerge-textdelimiter" value="&mailmerge.dialog.csv.textdelimiter;" />
-					<menulist id="mailmerge-textdelimiter" />
+					<label control="mailmerge-csv-textdelimiter" value="&mailmerge.dialog.csv.textdelimiter;" />
+					<menulist id="mailmerge-csv-textdelimiter" />
 				</row>
 			</rows>
 		</grid>
@@ -88,16 +107,16 @@
 			</columns>
 			<rows>
 				<row>
-					<label control="mailmerge-start" value="&mailmerge.dialog.batch.start;" />
-					<textbox id="mailmerge-start" />
+					<label control="mailmerge-batch-start" value="&mailmerge.dialog.batch.start;" />
+					<textbox id="mailmerge-batch-start" />
 				</row>
 				<row>
-					<label control="mailmerge-stop" value="&mailmerge.dialog.batch.stop;" />
-					<textbox id="mailmerge-stop" />
+					<label control="mailmerge-batch-stop" value="&mailmerge.dialog.batch.stop;" />
+					<textbox id="mailmerge-batch-stop" />
 				</row>
 				<row>
-					<label control="mailmerge-pause" value="&mailmerge.dialog.batch.pause;" />
-					<textbox id="mailmerge-pause" />
+					<label control="mailmerge-batch-pause" value="&mailmerge.dialog.batch.pause;" />
+					<textbox id="mailmerge-batch-pause" />
 				</row>
 			</rows>
 		</grid>
@@ -115,16 +134,16 @@
 			</columns>
 			<rows>
 				<row>
-					<label control="mailmerge-at" value="&mailmerge.dialog.sendlater.at;" />
-					<textbox id="mailmerge-at" />
+					<label control="mailmerge-sendlater-at" value="&mailmerge.dialog.sendlater.at;" />
+					<textbox id="mailmerge-sendlater-at" />
 				</row>
 				<row>
-					<label control="mailmerge-recur" value="&mailmerge.dialog.sendlater.recur;" />
-					<menulist id="mailmerge-recur" />
+					<label control="mailmerge-sendlater-recur" value="&mailmerge.dialog.sendlater.recur;" />
+					<menulist id="mailmerge-sendlater-recur" />
 				</row>
 				<row>
-					<label control="mailmerge-every" value="&mailmerge.dialog.sendlater.every;" />
-					<textbox id="mailmerge-every" />
+					<label control="mailmerge-sendlater-every" value="&mailmerge.dialog.sendlater.every;" />
+					<textbox id="mailmerge-sendlater-every" />
 				</row>
 			</rows>
 		</grid>
@@ -142,8 +161,8 @@
 			</columns>
 			<rows>
 				<row>
-					<label control="mailmerge-debug" value="&mailmerge.dialog.options.debug;" />
-					<checkbox id="mailmerge-debug" />
+					<label control="mailmerge-options-debug" value="&mailmerge.dialog.options.debug;" />
+					<checkbox id="mailmerge-options-debug" />
 				</row>
 			</rows>
 		</grid>

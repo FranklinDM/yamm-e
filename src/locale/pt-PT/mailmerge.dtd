@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "Modo de Entrega:">
 <!ENTITY mailmerge.dialog.message.attachments "Anexos:">
 
+<!ENTITY mailmerge.dialog.addressbook "Livro de Endereços">
+<!ENTITY mailmerge.dialog.addressbook.addressbook "Livro de Endereços">
+
 <!ENTITY mailmerge.dialog.csv "CSV">
 <!ENTITY mailmerge.dialog.csv.file "Ficheiro:">
 <!ENTITY mailmerge.dialog.csv.characterset "Conjunto de Caracteres:">

@@ -7,8 +7,8 @@ var mailmerge = {
 		
 		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
 		
-		document.getElementById("mailmerge-recipientsreminder").checked = prefs.getBoolPref("recipientsreminder");
-		document.getElementById("mailmerge-variablesreminder").checked = prefs.getBoolPref("variablesreminder");
+		document.getElementById("mailmerge-options-recipientsreminder").checked = prefs.getBoolPref("recipientsreminder");
+		document.getElementById("mailmerge-options-variablesreminder").checked = prefs.getBoolPref("variablesreminder");
 		
 	},
 	
@@ -16,8 +16,8 @@ var mailmerge = {
 		
 		var prefs = Services.prefs.getBranch("extensions.mailmerge.");
 		
-		prefs.setBoolPref("recipientsreminder", document.getElementById("mailmerge-recipientsreminder").checked);
-		prefs.setBoolPref("variablesreminder", document.getElementById("mailmerge-variablesreminder").checked);
+		prefs.setBoolPref("recipientsreminder", document.getElementById("mailmerge-options-recipientsreminder").checked);
+		prefs.setBoolPref("variablesreminder", document.getElementById("mailmerge-options-variablesreminder").checked);
 		
 	},
 	

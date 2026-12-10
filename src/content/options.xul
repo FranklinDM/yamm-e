@@ -30,12 +30,12 @@
 			</columns>
 			<rows>
 				<row>
-					<label control="mailmerge-recipientsreminder" value="&mailmerge.options.options.recipientsreminder;" />
-					<checkbox id="mailmerge-recipientsreminder" />
+					<label control="mailmerge-options-recipientsreminder" value="&mailmerge.options.options.recipientsreminder;" />
+					<checkbox id="mailmerge-options-recipientsreminder" />
 				</row>
 				<row>
-					<label control="mailmerge-variablesreminder" value="&mailmerge.options.options.variablesreminder;" />
-					<checkbox id="mailmerge-variablesreminder" />
+					<label control="mailmerge-options-variablesreminder" value="&mailmerge.options.options.variablesreminder;" />
+					<checkbox id="mailmerge-options-variablesreminder" />
 				</row>
 			</rows>
 		</grid>

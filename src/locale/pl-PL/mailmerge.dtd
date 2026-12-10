@@ -15,6 +15,9 @@
 <!ENTITY mailmerge.dialog.message.delivermode "Tryb Wysyłki:">
 <!ENTITY mailmerge.dialog.message.attachments "Załączniki:">
 
+<!ENTITY mailmerge.dialog.addressbook "Książka Adresowa">
+<!ENTITY mailmerge.dialog.addressbook.addressbook "Książka Adresowa">
+
 <!ENTITY mailmerge.dialog.csv "CSV">
 <!ENTITY mailmerge.dialog.csv.file "Plik:">
 <!ENTITY mailmerge.dialog.csv.characterset "Zestaw Znaków:">
