@@ -322,15 +322,6 @@ var mailmerge = {
     window.arguments[0].accept = true;
   },
 
-  help: function () {
-    window.openDialog(
-      "chrome://mailmerge/content/about.xul",
-      "_blank",
-      "chrome,dialog,modal,centerscreen",
-      null,
-    );
-  },
-
   cardbook: function () {
     Components.utils.import("chrome://cardbook/content/cardbookRepository.js");
 

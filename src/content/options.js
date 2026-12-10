@@ -23,13 +23,4 @@ var mailmerge = {
       document.getElementById("mailmerge-options-variablesreminder").checked,
     );
   },
-
-  help: function () {
-    window.openDialog(
-      "chrome://mailmerge/content/about.xul",
-      "_blank",
-      "chrome,dialog,modal,centerscreen",
-      null,
-    );
-  },
 };

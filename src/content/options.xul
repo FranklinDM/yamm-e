@@ -7,10 +7,9 @@
     id="mailmerge"
     xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
     title="Mail Merge"
-    buttons="accept,cancel,help"
+    buttons="accept,cancel"
     ondialogaccept="mailmerge.accept()"
     ondialogcancel=""
-    ondialoghelp="mailmerge.help()"
     onload="mailmerge.init()">
     <script
         type="application/x-javascript"
