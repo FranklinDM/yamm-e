@@ -1,6 +1,7 @@
 "use strict";
 Components.utils.import("resource://gre/modules/Services.jsm");
 Components.utils.import("resource:///modules/jsmime.jsm");
+Components.utils.import("resource:///modules/mailServices.js");
 
 var gMsgCompose = window.opener.gMsgCompose;
 gMsgCompose.compFields.body = window.opener.mailmerge.editor;
@@ -74,6 +75,7 @@ var mailmerge = {
 		/* dialog end */
 		
 		/* debug start */
+		mailmerge.debug("Mail Merge: From" + "\n" + gMsgCompose.compFields.from);
 		mailmerge.debug("Mail Merge: To" + "\n" + gMsgCompose.compFields.to);
 		mailmerge.debug("Mail Merge: Cc" + "\n" + gMsgCompose.compFields.cc);
 		mailmerge.debug("Mail Merge: Bcc" + "\n" + gMsgCompose.compFields.bcc);
@@ -183,9 +185,9 @@ var mailmerge = {
 		mailmerge.object = [""];
 		
 		/* to start */
-		var to = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.to);
-		to = to.replace(new RegExp('"', 'g'), '');
-		to = to.split(",");
+		var to = gMsgCompose.compFields.to;
+		to = jsmime.headerparser.decodeRFC2047Words(to);
+		to = gMsgCompose.compFields.splitRecipients(to, false, {});
 		/* to end */
 		
 		/* array start */
@@ -284,8 +286,8 @@ var mailmerge = {
 			/* object end */
 			
 			/* to start */
-			var to = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.to);
-			to = to.replace(new RegExp('"', 'g'), '');
+			var to = gMsgCompose.compFields.to;
+			to = jsmime.headerparser.decodeRFC2047Words(to);
 			to = mailmerge.substitute(to, object);
 			/* to end */
 			
@@ -363,26 +365,74 @@ var mailmerge = {
 		var object = mailmerge.object[mailmerge.index];
 		/* object end */
 		
+		/* from start */
+		try {
+			
+			var from = gMsgCompose.compFields.from;
+			from = jsmime.headerparser.decodeRFC2047Words(from);
+			from = from.replace(new RegExp('<"', 'g'), '<');
+			from = from.replace(new RegExp('">', 'g'), '>');
+			from = mailmerge.substitute(from, object);
+			from = MailServices.headerParser.makeFromDisplayAddress(from);
+			from = MailServices.headerParser.makeMimeHeader(from, from.length);
+			
+		} catch(e) {}
+		/* from end */
+		
 		/* to start */
-		var to = mailmerge.to[mailmerge.index];
+		try {
+			
+			var to = mailmerge.to[mailmerge.index];
+			to = jsmime.headerparser.decodeRFC2047Words(to);
+			to = to.replace(new RegExp('<"', 'g'), '<');
+			to = to.replace(new RegExp('">', 'g'), '>');
+			to = mailmerge.substitute(to, object);
+			to = MailServices.headerParser.makeFromDisplayAddress(to);
+			to = MailServices.headerParser.makeMimeHeader(to, to.length);
+			
+		} catch(e) {}
 		/* to end */
 		
 		/* cc start */
-		var cc = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.cc);
-		cc = cc.replace(new RegExp('"', 'g'), '');
-		cc = mailmerge.substitute(cc, object);
+		try {
+			
+			var cc = gMsgCompose.compFields.cc;
+			cc = jsmime.headerparser.decodeRFC2047Words(cc);
+			cc = cc.replace(new RegExp('<"', 'g'), '<');
+			cc = cc.replace(new RegExp('">', 'g'), '>');
+			cc = mailmerge.substitute(cc, object);
+			cc = MailServices.headerParser.makeFromDisplayAddress(cc);
+			cc = MailServices.headerParser.makeMimeHeader(cc, cc.length);
+			
+		} catch(e) {}
 		/* cc end */
 		
 		/* bcc start */
-		var bcc = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.bcc);
-		bcc = bcc.replace(new RegExp('"', 'g'), '');
-		bcc = mailmerge.substitute(bcc, object);
+		try {
+			
+			var bcc = gMsgCompose.compFields.bcc;
+			bcc = jsmime.headerparser.decodeRFC2047Words(bcc);
+			bcc = bcc.replace(new RegExp('<"', 'g'), '<');
+			bcc = bcc.replace(new RegExp('">', 'g'), '>');
+			bcc = mailmerge.substitute(bcc, object);
+			bcc = MailServices.headerParser.makeFromDisplayAddress(bcc);
+			bcc = MailServices.headerParser.makeMimeHeader(bcc, bcc.length);
+			
+		} catch(e) {}
 		/* bcc end */
 		
 		/* reply start */
-		var reply = jsmime.headerparser.decodeRFC2047Words(gMsgCompose.compFields.replyTo);
-		reply = reply.replace(new RegExp('"', 'g'), '');
-		reply = mailmerge.substitute(reply, object);
+		try {
+			
+			var reply = gMsgCompose.compFields.replyTo;
+			reply = jsmime.headerparser.decodeRFC2047Words(reply);
+			reply = reply.replace(new RegExp('<"', 'g'), '<');
+			reply = reply.replace(new RegExp('">', 'g'), '>');
+			reply = mailmerge.substitute(reply, object);
+			reply = MailServices.headerParser.makeFromDisplayAddress(reply);
+			reply = MailServices.headerParser.makeMimeHeader(reply, reply.length);
+			
+		} catch(e) {}
 		/* reply end */
 		
 		/* subject start */
@@ -414,11 +464,11 @@ var mailmerge = {
 		pause = (pause == "") ? 50 : parseInt(pause * 1000);
 		/* pause end */
 		
-		window.setTimeout(function() { mailmerge.send(to, cc, bcc, reply, subject, body, attachments, at); }, pause);
+		window.setTimeout(function() { mailmerge.send(from, to, cc, bcc, reply, subject, body, attachments, at); }, pause);
 		
 	},
 	
-	send: function(to, cc, bcc, reply, subject, body, attachments, at) {
+	send: function(from, to, cc, bcc, reply, subject, body, attachments, at) {
 		
 		/* update start */
 		mailmerge.update();
@@ -447,6 +497,7 @@ var mailmerge = {
 		/* compose end */
 		
 		/* compfields start */
+		compFields.from = from;
 		compFields.to = to;
 		compFields.cc = cc;
 		compFields.bcc = bcc;
@@ -458,7 +509,6 @@ var mailmerge = {
 		compFields.attachVCard = gMsgCompose.compFields.attachVCard;
 		compFields.characterSet = gMsgCompose.compFields.characterSet;
 		compFields.DSN = gMsgCompose.compFields.DSN;
-		compFields.from = gMsgCompose.compFields.from;
 		compFields.organization = gMsgCompose.compFields.organization;
 		compFields.priority = gMsgCompose.compFields.priority;
 		compFields.returnReceipt = gMsgCompose.compFields.returnReceipt;
@@ -808,7 +858,7 @@ var mailmerge = {
 			if(arrMatches[1]) {
 				
 				/* {{name}} */
-				string = string.replace(arrMatches[0], file[arrMatches[1]]);
+				string = string.replace(arrMatches[0], (file[arrMatches[1]] || ""));
 				return mailmerge.substitute(string, file);
 				
 			}
@@ -816,7 +866,7 @@ var mailmerge = {
 			if(arrMatches[2]) {
 				
 				/* {{name|if|then}} */
-				string = (file[arrMatches[2]] == arrMatches[3]) ? string.replace(arrMatches[0], arrMatches[4]) : string.replace(arrMatches[0], "");
+				string = ((file[arrMatches[2]] || "") == arrMatches[3]) ? string.replace(arrMatches[0], arrMatches[4]) : string.replace(arrMatches[0], "");
 				return mailmerge.substitute(string, file);
 				
 			}
@@ -824,7 +874,7 @@ var mailmerge = {
 			if(arrMatches[5]) {
 				
 				/* {{name|if|then|else}} */
-				string = (file[arrMatches[5]] == arrMatches[6]) ? string.replace(arrMatches[0], arrMatches[7]) : string.replace(arrMatches[0], arrMatches[8]);
+				string = ((file[arrMatches[5]] || "") == arrMatches[6]) ? string.replace(arrMatches[0], arrMatches[7]) : string.replace(arrMatches[0], arrMatches[8]);
 				return mailmerge.substitute(string, file);
 				
 			}
@@ -834,7 +884,7 @@ var mailmerge = {
 				if(arrMatches[10] == "*") {
 					
 					/* {{name|*|if|then|else}} */
-					string = (file[arrMatches[9]].match(arrMatches[11])) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					string = ((file[arrMatches[9]] || "").match(arrMatches[11])) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
 					return mailmerge.substitute(string, file);
 					
 				}
@@ -842,7 +892,7 @@ var mailmerge = {
 				if(arrMatches[10] == "^") {
 					
 					/* {{name|^|if|then|else}} */
-					string = (file[arrMatches[9]].match("^" + arrMatches[11])) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					string = ((file[arrMatches[9]] || "").match("^" + arrMatches[11])) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
 					return mailmerge.substitute(string, file);
 					
 				}
@@ -850,7 +900,7 @@ var mailmerge = {
 				if(arrMatches[10] == "$") {
 					
 					/* {{name|$|if|then|else}} */
-					string = (file[arrMatches[9]].match(arrMatches[11] + "$")) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					string = ((file[arrMatches[9]] || "").match(arrMatches[11] + "$")) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
 					return mailmerge.substitute(string, file);
 					
 				}
@@ -862,7 +912,7 @@ var mailmerge = {
 				if(arrMatches[10] == "==") {
 					
 					/* {{name|==|if|then|else}} */
-					string = (parseFloat(file[arrMatches[9]].replace(",",".")) == parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					string = (parseFloat((file[arrMatches[9]] || "").replace(",",".")) == parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
 					return mailmerge.substitute(string, file);
 					
 				}
@@ -870,7 +920,7 @@ var mailmerge = {
 				if(arrMatches[10] == ">" || arrMatches[10] == "&gt;") {
 					
 					/* {{name|>|if|then|else}} */
-					string = (parseFloat(file[arrMatches[9]].replace(",",".")) > parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					string = (parseFloat((file[arrMatches[9]] || "").replace(",",".")) > parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
 					return mailmerge.substitute(string, file);
 					
 				}
@@ -878,7 +928,7 @@ var mailmerge = {
 				if(arrMatches[10] == ">=" || arrMatches[10] == "&gt;=") {
 					
 					/* {{name|>=|if|then|else}} */
-					string = (parseFloat(file[arrMatches[9]].replace(",",".")) >= parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					string = (parseFloat((file[arrMatches[9]] || "").replace(",",".")) >= parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
 					return mailmerge.substitute(string, file);
 					
 				}
@@ -886,7 +936,7 @@ var mailmerge = {
 				if(arrMatches[10] == "<" || arrMatches[10] == "&lt;") {
 					
 					/* {{name|<|if|then|else}} */
-					string = (parseFloat(file[arrMatches[9]].replace(",",".")) < parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					string = (parseFloat((file[arrMatches[9]] || "").replace(",",".")) < parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
 					return mailmerge.substitute(string, file);
 					
 				}
@@ -894,7 +944,7 @@ var mailmerge = {
 				if(arrMatches[10] == "<=" || arrMatches[10] == "&lt;=") {
 					
 					/* {{name|<=|if|then|else}} */
-					string = (parseFloat(file[arrMatches[9]].replace(",",".")) <= parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
+					string = (parseFloat((file[arrMatches[9]] || "").replace(",",".")) <= parseFloat(arrMatches[11].replace(",","."))) ? string.replace(arrMatches[0], arrMatches[12]) : string.replace(arrMatches[0], arrMatches[13]);
 					return mailmerge.substitute(string, file);
 					
 				}
