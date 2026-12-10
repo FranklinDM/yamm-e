@@ -55,20 +55,14 @@ var mailmerge = {
 	
 	compose: function() {
 		
-		try {
-			
-			/* Thunderbird 24 */
-			if(gSendOrSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
-			
-		} catch(e) {
+		/* Thunderbird */
+		if(Services.appinfo.ID == "{3550f703-e582-4d05-9a08-453d09bdfdc6}") {
+			if(gSendOperationInProgress || gSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
 		}
 		
-		try {
-			
-			/* Thunderbird 31 */
-			if(gSendOperationInProgress || gSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
-			
-		} catch(e) {
+		/* SeaMonkey */
+		if(Services.appinfo.ID == "{92650c4d-4b8e-4d2a-b7eb-24ecf4f6b63a}") {
+			if(gSendOrSaveOperationInProgress) { window.setTimeout(function() { mailmerge.compose(); }, 1000); return; }
 		}
 		
 		window.openDialog("chrome://mailmerge/content/compose.xul", "_blank", "chrome,dialog,modal,centerscreen", null);

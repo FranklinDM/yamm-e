@@ -1,7 +1,7 @@
 "use strict";
 Components.utils.import("resource://gre/modules/Services.jsm");
 
-var gMsgCompose;
+var gMsgCompose = window.opener.gMsgCompose;
 
 var gProgressListener = {
 	
@@ -27,25 +27,9 @@ var gProgressListener = {
 		
 		//mailmerge.debug("gProgressListener: onStatusChange" + "\n" + aWebProgress + "\n" + aRequest + "\n" + aStatus + "\n" + aMessage);
 		
-		try {
-			
-			/* Thunderbird 24 */
-			document.getElementById("mailmerge-status").value = aMessage;
-			var string = window.opener.document.getElementById("bundle_composeMsgs").getString("12539");
-			if(string == aMessage) { mailmerge.connections--; }
-			
-		} catch(e) {
-		}
-		
-		try {
-			
-			/* Thunderbird 31 */
-			document.getElementById("mailmerge-status").value = aMessage;
-			var string = window.opener.document.getElementById("bundle_composeMsgs").getString("copyMessageComplete");
-			if(string == aMessage) { mailmerge.connections--; }
-			
-		} catch(e) {
-		}
+		document.getElementById("mailmerge-status").value = aMessage;
+		var string = window.opener.document.getElementById("bundle_composeMsgs").getString("copyMessageComplete");
+		if(string == aMessage) { mailmerge.connections--; }
 		
 	},
 	
@@ -63,22 +47,14 @@ var mailmerge = {
 		
 		mailmerge.prefs();
 		
-		try {
-			
-			/* Thunderbird 24 */
-			gMsgCompose = window.opener.gMsgCompose;
-			gMsgCompose.checkAndPopulateRecipients(true, false, {});
-			
-		} catch(e) {
+		/* Thunderbird */
+		if(Services.appinfo.ID == "{3550f703-e582-4d05-9a08-453d09bdfdc6}" && Services.vc.compare(Services.appinfo.version, "31.*") == -1) {
+			gMsgCompose.expandMailingLists();
 		}
 		
-		try {
-			
-			/* Thunderbird 31 */
-			gMsgCompose = window.opener.gMsgCompose;
+		/* SeaMonkey */
+		if(Services.appinfo.ID == "{92650c4d-4b8e-4d2a-b7eb-24ecf4f6b63a}" && Services.vc.compare(Services.appinfo.version, "2.28.*") == -1) {
 			gMsgCompose.expandMailingLists();
-			
-		} catch(e) {
 		}
 		
 		window.setTimeout(function() { mailmerge.delay(); }, 1000);
@@ -524,9 +500,9 @@ var mailmerge = {
 					every = " " + "/" + " " + parseInt(every);
 				}
 				
-				compFields.otherRandomHeaders += "X-Send-Later-At: " + window.opener.Sendlater3Util.FormatDateTime(sendlater3DateParse(at), true) + "\n";
-				compFields.otherRandomHeaders += "X-Send-Later-Uuid: " + window.opener.Sendlater3Util.getInstanceUuid() + "\n";
-				compFields.otherRandomHeaders += "X-Send-Later-Recur: " + recur + every + "\n";
+				compFields.otherRandomHeaders += "X-Send-Later-At: " + window.opener.Sendlater3Util.FormatDateTime(sendlater3DateParse(at), true) + "\r\n";
+				compFields.otherRandomHeaders += "X-Send-Later-Uuid: " + window.opener.Sendlater3Util.getInstanceUuid() + "\r\n";
+				compFields.otherRandomHeaders += "X-Send-Later-Recur: " + recur + every + "\r\n";
 				
 			} catch(e) {
 				
